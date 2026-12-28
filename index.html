@@ -40,8 +40,8 @@ article footer{margin-top:14px}#version{text-align:center;margin:0;padding:18px 
 <label id="fbredde">Bredde<select data-s="bredde"><option value="smal">Smal, som en faktaboks</option><option value="bred">Bred, som hele spalten</option></select></label>
 <label id="fraekke">Punkter pr. række<select data-s="raekke"><option value="0">Automatisk</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
 <label id="fstreg"><input data-s="streg" type="checkbox"> Streg mellem symbolerne</label>
-<label>Farve<select data-s="color"><option value="#4a9adb">Blå</option><option value="#f58b1b">Orange</option><option value="#007365">Grøn</option><option value="#7745b4">Lilla</option><option value="#231f20">Sort</option></select></label>
-<label>Baggrund<select data-s="bg"><option value="#ebebeb">Lysegrå</option><option value="#fcf9f4">Creme</option><option value="#ffffff">Hvid</option></select></label>
+<label>Farve<select data-s="color"><option value="#f58b1b">Orange</option><option value="#0064af">Blå</option><option value="#007365">Grøn</option><option value="#7745b4">Lilla</option></select></label>
+<label>Baggrund<select data-s="bg"><option value="#fcf9f4">Creme</option><option value="#ffffff">Hvid</option></select></label>
 <label>Kilde nederst til venstre<input data-s="kilde" maxlength="90" placeholder="Fx: Kilde: Fødevarestyrelsen"></label>
 <label>Kredit nederst til højre<input data-s="kredit" maxlength="40" placeholder="Tomt felt: vises ikke"></label>
 <div class="gem"><button id="eks">Vis et eksempel</button><button id="reset">Ny tidslinje</button></div></aside>
@@ -57,7 +57,7 @@ article footer{margin-top:14px}#version{text-align:center;margin:0;padding:18px 
 <script>
 'use strict';
 /* Versionsnummer og standardkredit rettes her */
-const VERSION='1.0',KREDIT='Grafik: Robert Hendel',FONT='Helvetica,Arial,sans-serif',MAXP=40;
+const VERSION='1.1',KREDIT='Grafik: Robert Hendel',FONT='Helvetica,Arial,sans-serif',MAXP=40;
 const $=id=>document.getElementById(id),clamp=(x,l,h)=>Math.max(l,Math.min(h,x));
 const esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 
@@ -80,7 +80,7 @@ return'<g transform="translate('+(x-12*s)+' '+(y-12*s)+') scale('+s+')" fill="no
 
 /* ---------- Tilstand ---------- */
 const nyt=()=>({d:'',t:'',i:'glad'});
-const init=()=>({v:1,title:'Tidslinje',legend:'',retning:'lodret',bredde:'smal',raekke:'0',streg:false,color:'#4a9adb',bg:'#ebebeb',kilde:'',kredit:KREDIT,punkter:[nyt(),nyt(),nyt()].map(x=>({...x,i:'punkt'}))});
+const init=()=>({v:1,title:'Tidslinje',legend:'',retning:'lodret',bredde:'smal',raekke:'0',streg:false,color:'#f58b1b',bg:'#fcf9f4',kilde:'',kredit:KREDIT,punkter:[nyt(),nyt(),nyt()].map(x=>({...x,i:'punkt'}))});
 const EKS={title:'Sagen om den nye cykelsti',legend:'Opdigtet eksempel',punkter:[{d:'12. marts 2024',t:'Borgere afleverer 800 underskrifter og beder om en cykelsti til skolen.',i:'person'},{d:'3. september 2024',t:'Byrådet afsætter penge til cykelstien i budgettet.',i:'glad'},{d:'20. februar 2025',t:'Prisen stiger, og projektet bliver sat på pause.',i:'neutral'},{d:'9. juni 2025',t:'Forvaltningen anbefaler at droppe cykelstien.',i:'sur'}]};
 let s=init();
 const fyldt=()=>s.punkter.filter(q=>q.d.trim()||q.t.trim());
@@ -97,7 +97,7 @@ if(l)ud.push(l);while(width(o,z,b)>max){let k=o.length-1;while(k>1&&width(o.slic
 const txt=(x,y,t,z,b,c,ekstra='')=>'<text x="'+x+'" y="'+ +y.toFixed(1)+'" font-size="'+z+'" font-weight="'+b+'" fill="'+c+'"'+ekstra+'>'+esc(t)+'</text>';
 
 /* ---------- Tegning. form: smal, bred (begge lodrette) eller vandret ---------- */
-const FORM={smal:{w:448,z:18,lh:29,tz:20,kz:12},bred:{w:760,z:19,lh:30,tz:26,kz:14},vandret:{w:960,z:19,lh:27,tz:28,kz:15}},SORT='#111111',GRÅ='#6f6a65';
+const FORM={smal:{w:448,z:18,lh:29,tz:20,kz:12},bred:{w:760,z:19,lh:30,tz:26,kz:14},vandret:{w:960,z:19,lh:27,tz:28,kz:15}},SORT='#231f20';
 const form=()=>s.retning==='vandret'?'vandret':s.bredde;
 function tegnAlt(fo=form(),edit=false){
 let{w,z,lh,tz,kz}=FORM[fo],m=41,B=w-2*m,ud='',y=0,c=s.color,pk=(edit?s.punkter:fyldt()).map(q=>{let tom=!q.d.trim()&&!q.t.trim();return{...q,n:s.punkter.indexOf(q),d:q.d.trim()||(tom?'Dato':''),t:q.t.trim()||(tom?'Skriv, hvad der skete':''),f:tom?'#8f8a85':SORT}});

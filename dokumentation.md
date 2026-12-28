@@ -22,6 +22,9 @@ Det seneste arbejde bliver gemt i browseren på den computer, du bruger. "Ny tid
 ## Vandret
 Op til fire punkter står på én række. Flere fordeles på flere rækker, medmindre du selv vælger antallet.
 
+## Farver
+Paletten er den samme som i Kort-værksted: orange, blå, grøn eller lilla på creme eller hvid bund. Orange på creme er standard. Projekter med de tidligere farver åbnes i standardfarverne.
+
 ## Embed-koder
 | Type | Brug |
 |---|---|
