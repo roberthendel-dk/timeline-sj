@@ -1,0 +1,258 @@
+<!doctype html><html lang="da"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tidslinje-værksted</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7efe3;font:14px system-ui;color:#231f20}[hidden]{display:none!important}
+header,nav,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{background:#231f20;padding:15px 3%;color:white}
+strong{font-size:22px;letter-spacing:-1px}small{color:#fcf9f4;margin-right:auto}
+main{display:grid;grid-template-columns:340px 1fr;max-width:1360px;margin:auto}aside{background:#fcf9f4;padding:20px}article{padding:18px;min-width:0}
+button,input,select,textarea{font:inherit;border:1px solid #dcd4c8;border-radius:7px;background:white;color:#231f20;padding:10px}
+button{cursor:pointer;font-weight:600}button:hover{background:#ffe3bf}button:disabled{opacity:.45;cursor:default;background:white}
+button[aria-pressed=true]{background:#231f20;color:white;border-color:#231f20}header button{color:#231f20;background:#f58b1b;border:0}
+:focus-visible{outline:3px solid #f58b1b;outline-offset:2px}
+label,.lab{display:block;font-weight:600;margin:0 0 15px;font-size:13px}input:not([type=checkbox]),select,textarea{width:100%;margin-top:5px;font-weight:400;font-size:14px}
+input::placeholder,textarea::placeholder{color:#756d65}input[type=checkbox]{accent-color:#f58b1b}p{line-height:1.55;font-size:13px;color:#363330}
+nav,footer{justify-content:space-between}nav{margin-bottom:13px}nav div,.gem{display:flex;gap:6px;flex-wrap:wrap}
+hr{border:none;border-top:1px solid #dcd4c8;margin:18px 0}#status{font-size:12px;color:#363330;flex:1;min-width:150px}
+dialog{border:none;border-radius:12px;width:min(540px,95%);color:inherit}dialog::backdrop{background:#231f2099}dialog textarea{height:190px;margin:8px 0 12px}#code{font:12px monospace;height:160px}
+.to{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:5px}.to button{display:flex;align-items:center;justify-content:center;gap:8px}
+#punkter{list-style:none;margin:8px 0 10px;padding:0}
+#punkter>li{background:white;border:1px solid #dcd4c8;border-radius:9px;padding:10px;margin-bottom:9px}#punkter>li:focus-within{border-color:#f58b1b}
+.top{display:flex;gap:6px;align-items:center}.top input{margin:0!important;flex:1;min-width:0;font-weight:600!important}
+.sym{padding:4px;width:42px;height:42px;flex:none;display:grid;place-items:center}.sym svg{display:block}
+#punkter textarea{margin-top:6px;resize:vertical;min-height:66px;line-height:1.4;field-sizing:content}
+.vaelg{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:8px}.vaelg button{padding:5px 0;display:grid;place-items:center;min-height:40px;font-size:11px;font-weight:500}.vaelg button[aria-pressed=true]{background:#ffe3bf;color:#231f20;border-color:#f58b1b}
+.bund{display:flex;gap:6px;margin-top:6px}.bund button{padding:5px 10px;font-size:12px}.bund button:last-child{margin-left:auto}
+.knap{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:18px}.knap #ny{grid-column:1/-1}
+#paper{min-height:200px}#paper svg{box-shadow:0 3px 20px #231f2012;margin:0 auto}#paper [data-i]{cursor:pointer}
+#msg{background:#231f20;color:#fcf9f4;border-radius:7px;padding:10px 12px;margin-bottom:12px;display:flex;justify-content:space-between;gap:10px;align-items:center}#msg button{padding:4px 10px}
+article footer{margin-top:14px}#version{text-align:center;margin:0;padding:18px 10px;font-size:12px;color:#5f5852}
+#mobilramme{width:375px;max-width:100%;border:1px solid #dcd4c8;border-radius:7px;margin:0 auto 14px;overflow:auto;max-height:65vh}
+@media(min-width:731px){article{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto}}
+@media(max-width:730px){main{display:flex;flex-direction:column}article{padding:10px}header button,button{font-size:12px;padding:8px}aside{padding:14px}input:not([type=checkbox]),select,textarea{font-size:16px}}
+</style>
+<header><strong>◈ Tidslinje-værksted</strong><small>● Offline</small><button id="export">Kopiér embed-kode</button></header>
+<main><aside>
+<label>Overskrift<input data-s="title" maxlength="90" placeholder="Fx: Tidslinje"></label>
+<label>Forklaring<input data-s="legend" maxlength="200" placeholder="Valgfri linje under overskriften"></label>
+<div class="lab" role="group" aria-label="Retning">Retning<div class="to"><button data-r="lodret"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 1V15M8 4H15M8 11H15"/></svg>Lodret</button><button data-r="vandret"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 4H15M4 8V15M11 8V15"/></svg>Vandret</button></div></div>
+<b>Punkter</b><ol id="punkter"></ol>
+<div class="knap"><button id="ny">+ Tilføj punkt</button><button id="ind">Indsæt fra tekst</button><button id="sorter">Sortér efter dato</button></div>
+<hr>
+<label id="fbredde">Bredde<select data-s="bredde"><option value="smal">Smal, som en faktaboks</option><option value="bred">Bred, som hele spalten</option></select></label>
+<label id="fraekke">Punkter pr. række<select data-s="raekke"><option value="0">Automatisk</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+<label id="fstreg"><input data-s="streg" type="checkbox"> Streg mellem symbolerne</label>
+<label>Farve<select data-s="color"><option value="#4a9adb">Blå</option><option value="#f58b1b">Orange</option><option value="#007365">Grøn</option><option value="#7745b4">Lilla</option><option value="#231f20">Sort</option></select></label>
+<label>Baggrund<select data-s="bg"><option value="#ebebeb">Lysegrå</option><option value="#fcf9f4">Creme</option><option value="#ffffff">Hvid</option></select></label>
+<label>Kilde nederst til venstre<input data-s="kilde" maxlength="90" placeholder="Fx: Kilde: Fødevarestyrelsen"></label>
+<label>Kredit nederst til højre<input data-s="kredit" maxlength="40" placeholder="Tomt felt: vises ikke"></label>
+<div class="gem"><button id="eks">Vis et eksempel</button><button id="reset">Ny tidslinje</button></div></aside>
+<article><div id="msg" role="alert" hidden><span></span><button>OK</button></div>
+<nav><b>Tidslinje</b><span id="status" role="status"></span><div><button id="undo" title="Fortryd (Ctrl/⌘ + Z)">Fortryd</button><button id="redo" title="Gentag (Ctrl/⌘ + Skift + Z)">Gentag</button></div></nav>
+<div id="paper"></div>
+<footer><p>Klik på et punkt i grafikken for at rette det.</p><div class="gem"><button id="mobilvis">Vis mobiludgave</button><button data-gem="svg">Gem SVG</button><button data-gem="png">Gem PNG</button><button data-gem="pdf">Gem PDF</button><button data-gem="html">Gem HTML</button><button data-gem="json">Gem projekt</button><button id="open">Åbn projekt</button><input id="file" type="file" accept=".json,application/json" hidden></div></footer></article></main>
+<p id="version"></p>
+<dialog id="mobil"><b>Sådan ser grafikken ud på en telefon</b><p>Telefonen er 375 pixel bred.</p><div id="mobilramme"></div><footer><button id="mobilluk">Luk</button></footer></dialog>
+<dialog id="modal"><b>Indsæt på en anden side</b><select id="format" aria-label="Type"><option>Tilpasser sig skærmen · anbefalet</option><option>Kun den viste grafik · ren SVG</option><option>Kun den viste grafik · iframe</option></select><p id="info"></p><textarea id="code" readonly aria-label="Embed-kode"></textarea><footer><button id="close">Luk</button><button id="copy">Kopiér kode</button></footer></dialog>
+<dialog id="inddialog"><b>Indsæt fra tekst</b><p>Skriv datoen først på linjen og teksten efter et kolon eller på næste linje. Kopierede kolonner fra et regneark virker også.</p><textarea id="indtekst" aria-label="Tekst med punkter" placeholder="4. april 2024: Første kontrolbesøg giver ingen kritik.
+8. januar 2025: Fisk opbevares ved for høje temperaturer."></textarea><footer><button id="indluk">Luk</button><button id="indok">Tilføj punkter</button></footer></dialog>
+<script>
+'use strict';
+/* Versionsnummer og standardkredit rettes her */
+const VERSION='1.0',KREDIT='Grafik: Robert Hendel',FONT='Helvetica,Arial,sans-serif',MAXP=40;
+const $=id=>document.getElementById(id),clamp=(x,l,h)=>Math.max(l,Math.min(h,x));
+const esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+
+/* ---------- Symboler. Tegnet til værktøjet i et felt på 24 x 24. Kun M, L, H, V, C og Z, så PDF kan læse dem ---------- */
+const prik=(x,y,r=1.15)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="FARVE" stroke="none"/>',p=d=>'<path d="'+d+'"/>',øjne=prik(8.9,9.8)+prik(15.1,9.8);
+const tegn=(t,z)=>'<text x="12" y="'+(12+z*.355).toFixed(2)+'" font-size="'+z+'" font-weight="700" text-anchor="middle" fill="FARVE" stroke="none">'+t+'</text>';
+const IKON={
+glad:['Glad',øjne+p('M7.4 13.6C8.6 17.6 15.4 17.6 16.6 13.6')],neutral:['Neutral',øjne+p('M7.8 15H16.2')],sur:['Sur',øjne+p('M7.6 16.6C8.9 13 15.1 13 16.4 16.6')],
+ok:['Flueben',p('M7.5 12.4L10.7 15.6L16.5 9')],kryds:['Kryds',p('M8.4 8.4L15.6 15.6M15.6 8.4L8.4 15.6')],udraab:['Advarsel',p('M12 6.8V13')+prik(12,16.4)],
+spoerg:['Spørgsmål',p('M9.2 9.7C9.2 6.2 14.8 6.2 14.8 9.7C14.8 11.9 12 11.7 12 13.7')+prik(12,17)],op:['Pil op',p('M12 17V7.4M8 11.2L12 7.2L16 11.2')],ned:['Pil ned',p('M12 7V16.6M8 12.8L12 16.8L16 12.8')],
+kalender:['Kalender',p('M7 8.2H17V16.8H7ZM7 11.2H17M9.7 6.4V8.2M14.3 6.4V8.2')],ur:['Ur',p('M12 6.8V12L15.4 14')],dok:['Dokument',p('M8.2 6.6H13.2L15.8 9.2V17.4H8.2ZM10.4 11.6H13.6M10.4 14.4H13.6')],
+penge:['Kroner',tegn('kr.',8.6)],lov:['Paragraf',tegn('§',12.5)],hus:['Hus',p('M6.6 12.2L12 7.2L17.4 12.2M8.4 10.8V16.6H15.6V10.8')],
+person:['Person','<circle cx="12" cy="9.2" r="2.4"/>'+p('M7.4 17C7.4 12.6 16.6 12.6 16.6 17')],tale:['Udtalelse',p('M7 7.8H17V14.4H12.6L9.6 17V14.4H7Z')],brand:['Brand',p('M12.2 6C12.6 8.8 16 10.3 16 13.6C16 16 14.3 17.6 12 17.6C9.7 17.6 8 16 8 13.6C8 12 8.8 11 9.5 10.2C9.9 11 10.4 11.4 11 11.6C10.7 9.6 11 7.6 12.2 6Z')],
+politi:['Politi',p('M12 6.4L16.5 8V12C16.5 14.8 14.6 16.7 12 17.7C9.4 16.7 7.5 14.8 7.5 12V8Z')],bil:['Bil',p('M6.8 15V12L8.4 8.6H15.6L17.2 12V15ZM6.8 12H17.2M8.6 15V16.4M15.4 15V16.4')],
+tal:['Nummer',''],punkt:['Punkt',''],ingen:['Intet','']};
+/* Symbol med midte i (x,y). Ringen er 33 enheder bred ligesom i forlægget */
+function ikon(k,x,y,c,nr=1,s=1.5){
+if(k==='ingen')return'';if(k==='punkt')return'<circle cx="'+x+'" cy="'+y+'" r="'+6*s+'" fill="'+c+'"/>';
+return'<g transform="translate('+(x-12*s)+' '+(y-12*s)+') scale('+s+')" fill="none" stroke="'+c+'" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10.5" stroke-width="1.9"/>'+(k==='tal'?tegn(nr,nr>9?10:12):IKON[k][1]).replaceAll('FARVE',c)+'</g>'}
+
+/* ---------- Tilstand ---------- */
+const nyt=()=>({d:'',t:'',i:'glad'});
+const init=()=>({v:1,title:'Tidslinje',legend:'',retning:'lodret',bredde:'smal',raekke:'0',streg:false,color:'#4a9adb',bg:'#ebebeb',kilde:'',kredit:KREDIT,punkter:[nyt(),nyt(),nyt()].map(x=>({...x,i:'punkt'}))});
+const EKS={title:'Sagen om den nye cykelsti',legend:'Opdigtet eksempel',punkter:[{d:'12. marts 2024',t:'Borgere afleverer 800 underskrifter og beder om en cykelsti til skolen.',i:'person'},{d:'3. september 2024',t:'Byrådet afsætter penge til cykelstien i budgettet.',i:'glad'},{d:'20. februar 2025',t:'Prisen stiger, og projektet bliver sat på pause.',i:'neutral'},{d:'9. juni 2025',t:'Forvaltningen anbefaler at droppe cykelstien.',i:'sur'}]};
+let s=init();
+const fyldt=()=>s.punkter.filter(q=>q.d.trim()||q.t.trim());
+
+/* ---------- Tekst ---------- */
+const ctx=document.createElement('canvas').getContext('2d');
+const width=(t,z,b)=>{ctx.font=(b>=600?'bold ':'')+z+'px '+FONT;return ctx.measureText(t).width};
+/* Deler i linjer. 3 % luft, fordi læserens skrift kan være en anelse bredere end redaktørens */
+/* 8. januar, 10.000 kroner og kl. 14 deles ikke over to linjer */
+const SAMLES=/(\d\.?|\bkl\.) (?=(?:januar|februar|marts|april|maj|juni|juli|august|september|oktober|november|december|kroner|kr\.|procent|pct\.|mio\.|mia\.|millioner|milliarder)(?![a-zæøå])|(?<=kl\. )\d)/gi;
+function linjer(t,max,z,b=400){max*=.97;let ud=[];
+for(let afsnit of t.trim().split(/\n+/)){let l='';for(let o of afsnit.trim().replace(SAMLES,'$1\u00a0').split(/[ \t]+/)){let n=l?l+' '+o:o;if(width(n,z,b)<=max){l=n;continue}
+if(l)ud.push(l);while(width(o,z,b)>max){let k=o.length-1;while(k>1&&width(o.slice(0,k)+'-',z,b)>max)k--;ud.push(o.slice(0,k)+'-');o=o.slice(k)}l=o}if(l)ud.push(l)}return ud}
+const txt=(x,y,t,z,b,c,ekstra='')=>'<text x="'+x+'" y="'+ +y.toFixed(1)+'" font-size="'+z+'" font-weight="'+b+'" fill="'+c+'"'+ekstra+'>'+esc(t)+'</text>';
+
+/* ---------- Tegning. form: smal, bred (begge lodrette) eller vandret ---------- */
+const FORM={smal:{w:448,z:18,lh:29,tz:20,kz:12},bred:{w:760,z:19,lh:30,tz:26,kz:14},vandret:{w:960,z:19,lh:27,tz:28,kz:15}},SORT='#111111',GRÅ='#6f6a65';
+const form=()=>s.retning==='vandret'?'vandret':s.bredde;
+function tegnAlt(fo=form(),edit=false){
+let{w,z,lh,tz,kz}=FORM[fo],m=41,B=w-2*m,ud='',y=0,c=s.color,pk=(edit?s.punkter:fyldt()).map(q=>{let tom=!q.d.trim()&&!q.t.trim();return{...q,n:s.punkter.indexOf(q),d:q.d.trim()||(tom?'Dato':''),t:q.t.trim()||(tom?'Skriv, hvad der skete':''),f:tom?'#8f8a85':SORT}});
+y=m-tz*.55;if(s.title.trim())for(let l of linjer(s.title,B,tz,700)){y+=tz*1.22;ud+=txt(m,y,l,tz,700,SORT)}
+if(s.legend.trim()){y+=4;for(let l of linjer(s.legend,B,z-1)){y+=lh*.9;ud+=txt(m,y,l,z-1,400,'#363330')}}
+let hoved=s.title.trim()||s.legend.trim(),indryk=pk.some(q=>q.i!=='ingen')?48:0;
+/* Et punkts tekstblok. Returnerer SVG og grundlinjen for den sidste linje */
+let blok=(q,x,y0,b)=>{let t='',yy=y0-lh;for(let l of linjer(q.d,b,z,700)){yy+=lh;t+=txt(x,yy,l,z,700,q.f)}for(let l of linjer(q.t,b,z)){yy+=lh;t+=txt(x,yy,l,z,400,q.f)}return[t,yy]};
+let gr=(q,t)=>'<g'+(edit?' data-i="'+q.n+'"':'')+'>'+t+'</g>';
+if(fo==='vandret'){
+let n=pk.length,ant=+s.raekke||(n<=4?n:Math.ceil(n/Math.ceil(n/4)));ant=Math.max(1,Math.min(ant,n||1));let gab=30,kol=(B-gab*(ant-1))/ant;
+y+=hoved?44:10;
+for(let r=0;r<n;r+=ant){let bund=y;ud+='<rect x="'+m+'" y="'+(y-2.5).toFixed(1)+'" width="'+B+'" height="5" fill="'+c+'"/>';
+pk.slice(r,r+ant).forEach((q,j)=>{let x=+(m+j*(kol+gab)).toFixed(1),t=q.i==='ingen'?'':'<rect x="'+(j?x-7:x)+'" y="'+(y-19).toFixed(1)+'" width="'+(q.i==='punkt'?(j?32:25):j?47:40)+'" height="38" fill="'+s.bg+'"/>'+ikon(q.i,x+(q.i==='punkt'?9:16.5),+y.toFixed(1),c,r+j+1);
+let[a,b]=blok(q,x,y+(indryk?50:36),kol);ud+=gr(q,t+a);bund=Math.max(bund,b)});
+y=bund+(r+ant<n?58:0)}
+}else{
+if(hoved){y+=fo==='smal'?31:34;ud+='<rect x="'+m+'" y="'+y.toFixed(1)+'" width="'+B+'" height="5" fill="'+c+'"/>';y+=5}else y=m-32;
+y+=51;pk.forEach((q,j)=>{let cy=+(y-6.5).toFixed(1),[a,b]=blok(q,m+indryk,y,B-indryk),næste=b+lh*2,t=q.i==='ingen'?'':ikon(q.i,m+16.5,cy,c,j+1),sidst=j===pk.length-1;
+if(s.streg&&indryk&&!sidst){let r0=q.i==='ingen'?0:q.i==='punkt'?15:23,k=pk[j+1].i,r1=k==='ingen'?0:k==='punkt'?15:23;ud+='<path d="M'+(m+16.5)+' '+(cy+r0)+'V'+(næste-6.5-r1).toFixed(1)+'" stroke="'+c+'" stroke-width="2.5" stroke-linecap="round" fill="none"/>'}
+ud+=gr(q,t+a);y=sidst?b:næste})}
+/* Kilde og kredit. På samme linje, hvis der er plads */
+let ki=s.kilde.trim(),kr=s.kredit.trim();if(ki||kr){y+=kz*3;if(ki&&kr&&width(ki,kz)+width(kr,kz)+24>B){for(let l of linjer(ki,B,kz)){ud+=txt(m,y,l,kz,400,'#5f5852');y+=kz*1.4}ud+=txt(m,y,kr,kz,400,'#5f5852')}
+else{if(ki)ud+=txt(m,y,ki,kz,400,'#5f5852');if(kr)ud+=txt(w-m,y,kr,kz,400,'#5f5852',' text-anchor="end"')}y+=24}else y+=36;
+let h=Math.ceil(y),max=fo==='smal'?'max-width:448px;':'';
+return{w,h,t:'<svg xmlns="http://www.w3.org/2000/svg" width="100%" viewBox="0 0 '+w+' '+h+'" style="display:block;width:100%;'+max+'height:auto" font-family="'+FONT+'" role="img" aria-label="'+esc(alt())+'"><rect width="100%" height="100%" fill="'+s.bg+'"/>'+ud+'</svg>'}}
+const alt=()=>[s.title,s.legend,...fyldt().map(q=>[q.d.trim(),q.t.trim()].filter(Boolean).join(': ')),s.kilde,s.kredit].map(t=>t.replace(/\s+/g,' ').trim().replace(/\.$/,'')).filter(Boolean).join('. ');
+/* Bred og smal udgave i samme kode. Den smalle vises, når pladsen er under 600 pixel. Fjerner CMS'et <style>, vises den brede altid */
+function skærm(){let fo=form(),g=tegnAlt(fo).t;if(fo==='smal')return g;
+let l=tegnAlt('smal').t.replace('max-width:448px;','').replace('display:block','display:none');
+return'<div style="width:100%;container-type:inline-size"><style>@container (max-width:599px){.tv-bred{display:none!important}.tv-smal{display:block!important}}</style>'+g.replace('<svg','<svg class="tv-bred"')+l.replace('<svg','<svg class="tv-smal"')+'</div>'}
+
+/* ---------- Redigering af punkter ---------- */
+let åben=-1;
+const lille=(k,nr)=>k==='ingen'?'Intet':'<svg width="28" height="28" viewBox="0 0 36 36" font-family="'+FONT+'" aria-hidden="true">'+ikon(k,18,18,'#231f20',nr)+'</svg>';
+function liste(){$('punkter').innerHTML=s.punkter.map((q,i)=>'<li data-n="'+i+'"><div class="top"><button class="sym" data-a="sym" aria-expanded="'+(åben===i)+'" aria-label="Symbol: '+IKON[q.i][0]+'" title="Vælg symbol">'+(q.i==='ingen'?'–':lille(q.i,i+1))+'</button><input data-p="d" maxlength="60" aria-label="Dato for punkt '+(i+1)+'" placeholder="Dato, fx 4. april 2024" value="'+esc(q.d)+'"></div>'
++(åben===i?'<div class="vaelg" role="group" aria-label="Symboler">'+Object.keys(IKON).map(k=>'<button data-ikon="'+k+'" aria-pressed="'+(k===q.i)+'" title="'+IKON[k][0]+'" aria-label="'+IKON[k][0]+'">'+lille(k,i+1)+'</button>').join('')+'</div>':'')
++'<textarea data-p="t" maxlength="600" rows="2" aria-label="Tekst til punkt '+(i+1)+'" placeholder="Hvad skete der?">'+esc(q.t)+'</textarea><div class="bund"><button data-a="op" aria-label="Flyt punkt '+(i+1)+' op"'+(i?'':' disabled')+'>↑</button><button data-a="ned" aria-label="Flyt punkt '+(i+1)+' ned"'+(i<s.punkter.length-1?'':' disabled')+'>↓</button><button data-a="fjern" aria-label="Fjern punkt '+(i+1)+'">Fjern</button></div></li>').join('');
+$('ny').disabled=s.punkter.length>=MAXP}
+const felt=(i,sel)=>document.querySelector('#punkter>li[data-n="'+i+'"] '+sel);
+$('punkter').addEventListener('input',e=>{let k=e.target.dataset.p;if(!k)return;s.punkter[e.target.closest('li').dataset.n][k]=e.target.value;show();commitSnart()});
+$('punkter').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.p==='d'){e.preventDefault();felt(e.target.closest('li').dataset.n,'textarea').focus()}});
+$('punkter').addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;let i=+b.closest('li').dataset.n,a=b.dataset.a,P=s.punkter;
+if(b.dataset.ikon){P[i].i=b.dataset.ikon;åben=-1;færdig();return felt(i,'.sym').focus()}
+if(a==='sym'){åben=åben===i?-1:i;liste();return felt(i,'.sym').focus()}
+åben=-1;if(a==='fjern'){P.splice(i,1);if(!P.length)P.push(nyt());færdig();return felt(Math.min(i,P.length-1),'input').focus()}
+let j=i+(a==='op'?-1:1);[P[i],P[j]]=[P[j],P[i]];færdig();(felt(j,'[data-a='+a+']:not(:disabled)')||felt(j,'input')).focus()});
+$('ny').onclick=()=>{s.punkter.push({...nyt(),i:s.punkter.at(-1)?.i||'punkt'});åben=-1;færdig();let f=felt(s.punkter.length-1,'input');f.focus();f.scrollIntoView({block:'center'})};
+$('paper').onclick=e=>{let g=e.target.closest('[data-i]');if(!g)return;let f=felt(g.dataset.i,e.target.getAttribute('font-weight')==='400'?'textarea':'input');f.focus();f.scrollIntoView({block:'center'})};
+
+/* ---------- Danske datoer ---------- */
+const MD=['jan','feb','mar','apr','maj','jun','jul','aug','sep','okt','nov','dec'],MN='(?:jan(?:uar)?|feb(?:ruar)?|mar(?:ts)?|apr(?:il)?|maj|juni?|juli?|aug(?:ust)?|sept?(?:ember)?|okt(?:ober)?|nov(?:ember)?|dec(?:ember)?)\\.?',KL='(?:kl(?:\\.|okken)?\\s*)?\\d{1,2}[.:]\\d{2}|kl(?:\\.|okken)?\\s*\\d{1,2}';
+const DATO='(?:(?:man|tirs|ons|tors|fre|lør|søn)dag,?\\s+(?:den\\s+|d\\.\\s*)?)?(?:\\d{4}-\\d{2}-\\d{2}|\\d{1,2}[./-]\\d{1,2}[./-]\\d{2,4}|\\d{1,2}\\.?\\s*'+MN+'(?:\\s+\\d{4})?|'+MN+'(?:\\s+\\d{4})?|\\d{4}|'+KL+')(?:,?\\s+(?:'+KL+'))?';
+const RE=new RegExp('^\\s*('+DATO+')\\s*(?:$|[:\\t–—]\\s*|-\\s+)(.*)$','i');
+/* Dato til tal, så punkterne kan sorteres. null, hvis den ikke kan læses */
+function nøgle(t){t=t.toLowerCase().trim();let år=null,md=0,dag=0,tid=0,m,rest=t;
+if(m=t.match(/(\d{4})-(\d{2})-(\d{2})/)){[år,md,dag]=m.slice(1).map(Number);rest=t.replace(m[0],' ')}
+else if(m=t.match(/(\d{1,2})[./-](\d{1,2})[./-](\d{4}|\d{2})(?!\d)/)){dag=+m[1];md=+m[2];år=+m[3]+(m[3].length<4?2000:0);rest=t.replace(m[0],' ')}
+else if(m=t.match(new RegExp('(?:(\\d{1,2})\\.?\\s*)?(?<![a-zæøå])('+MN+')(?![a-zæøå])(?:\\s+(\\d{4}))?'))){dag=+m[1]||0;md=MD.indexOf(m[2].slice(0,3))+1;år=m[3]?+m[3]:null;rest=t.replace(m[0],' ')}
+else if(m=t.match(/(?<!\d)(\d{4})(?!\d)/)){år=+m[1];rest=t.replace(m[0],' ')}
+let k=rest.match(/(\d{1,2})[.:](\d{2})/)||rest.match(/kl\S*\s*(\d{1,2})/);if(k)tid=+k[1]*60+ +(k[2]||0);
+return m||k?{år,md,n:((år||0)*372+md*31+dag)*1440+tid}:null}
+$('sorter').onclick=()=>{let f=fyldt(),k=new Map(f.map(q=>[q,nøgle(q.d)])),fejl=f.find(q=>!k.get(q));
+if(fejl)return besked('Kan ikke sortere, for datoen i punkt '+(s.punkter.indexOf(fejl)+1)+' kan ikke læses. Skriv fx 4. april 2024.');
+let v=[...k.values()];if(v.some(x=>x.år===null)&&v.some(x=>x.år!==null))return besked('Kan ikke sortere, for nogle datoer mangler årstal.');
+if(v.some(x=>x.år===null&&!x.md)&&v.some(x=>x.md))return besked('Kan ikke sortere, for nogle punkter har kun et klokkeslæt.');
+besked();s.punkter=[...f.sort((a,b)=>k.get(a).n-k.get(b).n),...s.punkter.filter(q=>!k.has(q))];åben=-1;færdig()};
+function læs(t){let ud=[],nu=null,tom=false;for(let l of t.replace(/\r/g,'').split('\n')){if(!l.trim()){tom=true;continue}
+let m=l.match(RE),tab=l.indexOf('\t');if(m)ud.push(nu={d:m[1].trim(),t:m[2].replaceAll('\t',' ').trim(),i:'punkt'});
+else if(tab>=0)ud.push(nu={d:l.slice(0,tab).trim(),t:l.slice(tab+1).replaceAll('\t',' ').trim(),i:'punkt'});
+else if(!nu||tom&&nu.t)ud.push(nu={d:'',t:l.trim(),i:'punkt'});else nu.t+=(nu.t?' ':'')+l.trim();tom=false}
+return ud.map(q=>({...q,d:q.d.slice(0,60),t:q.t.slice(0,600)}))}
+$('ind').onclick=()=>$('inddialog').showModal();$('indluk').onclick=()=>$('inddialog').close();
+$('indok').onclick=()=>{let n=læs($('indtekst').value),f=fyldt(),plads=MAXP-f.length;if(!n.length)return;s.punkter=[...f,...n.slice(0,plads)];$('indtekst').value='';$('inddialog').close();åben=-1;besked(n.length>plads?'Der er plads til '+MAXP+' punkter. De sidste '+(n.length-plads)+' er ikke kommet med.':'');færdig()};
+
+/* ---------- Visning, fortryd og gentag ---------- */
+function besked(t){$('msg').hidden=!t;$('msg').firstChild.textContent=t||'';if(t)$('msg').scrollIntoView({block:'nearest'})}$('msg').lastChild.onclick=()=>besked();
+function show(){$('paper').innerHTML=tegnAlt(form(),true).t;let n=fyldt().length,v=s.retning==='vandret';$('status').textContent=n===1?'1 punkt':n+' punkter';
+document.querySelectorAll('[data-r]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===s.retning));$('fbredde').hidden=$('fstreg').hidden=v;$('fraekke').hidden=!v;
+for(let b of[$('export'),$('mobilvis'),...document.querySelectorAll('[data-gem]')])b.disabled=!n&&b.dataset.gem!=='json'}
+let hist=[],pos=-1,zt=0;const LAGER='tidslinje-vaerksted';
+function commit(){clearTimeout(zt);let j=JSON.stringify(s);try{localStorage.setItem(LAGER,j)}catch{}if(j!==hist[pos]){hist=hist.slice(Math.max(0,pos-198),pos+1);hist.push(j);pos=hist.length-1}knapper()}
+const knapper=()=>{$('undo').disabled=pos<1;$('redo').disabled=pos>=hist.length-1},commitSnart=()=>{clearTimeout(zt);zt=setTimeout(commit,450)};
+function sync(){document.querySelectorAll('[data-s]').forEach(e=>e[e.type==='checkbox'?'checked':'value']=s[e.dataset.s]);liste();show()}
+function færdig(){liste();show();commit()}
+function hop(n){commit();if(!hist[pos+n])return;pos+=n;s=JSON.parse(hist[pos]);åben=-1;try{localStorage.setItem(LAGER,hist[pos])}catch{}knapper();sync()}
+$('undo').onclick=()=>hop(-1);$('redo').onclick=()=>hop(1);addEventListener('pagehide',commit);
+addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||!(e.ctrlKey||e.metaKey)||e.altKey)return;let k=e.key.toLowerCase();if(k==='z'||k==='y'){e.preventDefault();hop(k==='y'||e.shiftKey?1:-1)}});
+document.querySelector('aside').addEventListener('input',e=>{let k=e.target.dataset.s;if(!k)return;s[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;show();commitSnart()});
+document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{s.retning=b.dataset.r;show();commit()});
+$('reset').onclick=()=>{commit();s=init();åben=-1;besked('Ny tidslinje. Brug Fortryd, hvis du vil have den forrige tilbage.');sync();commit()};
+$('eks').onclick=()=>{commit();s={...s,...structuredClone(EKS)};åben=-1;besked('Eksemplet er opdigtet. Brug Fortryd, hvis du vil have din egen tidslinje tilbage.');sync();commit()};
+$('mobilvis').onclick=()=>{$('mobilramme').innerHTML=tegnAlt('smal').t;$('mobil').showModal()};$('mobilluk').onclick=()=>$('mobil').close();
+
+/* ---------- Embed-koder ---------- */
+const side=(g,m='')=>'<!doctype html><html lang="da"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(s.title||'Tidslinje')+'</title><body style="margin:0;background:'+s.bg+'">'+(m?'<main style="'+m+'">'+g+'</main>':g);
+function prepare(){let i=$('format').selectedIndex,g=tegnAlt(),v=s.retning==='vandret';
+$('code').value=i===0?skærm():i===1?g.t:'<iframe title="'+esc(s.title||'Tidslinje')+'" sandbox="" style="border:0;width:100%;display:block;'+(form()==='smal'?'max-width:448px;':'')+'aspect-ratio:'+g.w+'/'+g.h+'" srcdoc="'+esc(side(g.t))+'"></iframe>';
+$('info').textContent=['Uden script. Indsæt i et HTML-felt, der tillader SVG.'+(v?' På telefoner skifter den selv til lodret, så teksten kan læses.':form()==='bred'?' På telefoner skifter den selv til den smalle udgave.':''),'Uden script og <style>. '+(v?'Den bliver ved med at være vandret, så teksten bliver lille på telefoner.':'Skaleres til pladsen.'),'Kræver tilladelse til iframe og srcdoc. Ingen scripts. '+(v?'Den bliver ved med at være vandret, så teksten bliver lille på telefoner.':'')][i]+' · '+Math.ceil(new Blob([$('code').value]).size/1024)+' kB';
+$('copy').textContent='Kopiér kode';$('code').select()}
+$('export').onclick=()=>{$('modal').showModal();prepare()};$('format').onchange=prepare;$('close').onclick=()=>$('modal').close();
+$('copy').onclick=async()=>{let t=$('code');t.select();try{await navigator.clipboard.writeText(t.value);$('copy').textContent='Kopieret ✓'}catch{$('copy').textContent=document.execCommand('copy')?'Kopieret ✓':'Brug ⌘C / Ctrl+C'}};
+
+/* ---------- PDF som ægte vektorer. Læser vores egen SVG og skriver den som PDF, så browserens udskrift ikke er nødvendig ---------- */
+async function pdf(svg){
+let doc=new DOMParser().parseFromString(svg,'image/svg+xml').documentElement,[,,vw,vh]=doc.getAttribute('viewBox').split(' ').map(Number),k=.75,PW=vw*k,PH=vh*k, /* siden har grafikkens egen størrelse */
+ud=['q '+k.toFixed(5)+' 0 0 '+(-k).toFixed(5)+' '+'0 '+PH.toFixed(2)+' cm'],mangler=false;
+let n=v=>+(+v).toFixed(2)+'',rgb=c=>{c=c==='white'?'#ffffff':c;return[1,3,5].map(i=>+(parseInt(c.slice(i,i+2),16)/255).toFixed(3)).join(' ')};
+let W1252={'€':128,'‚':130,'„':132,'…':133,'‰':137,'Š':138,'‹':139,'Œ':140,'Ž':142,'‘':145,'’':146,'“':147,'”':148,'•':149,'–':150,'—':151,'™':153,'š':154,'›':155,'œ':156,'ž':158};
+let tekst=t=>[...t].map(c=>{let v=W1252[c]??c.codePointAt(0);if(v>255||v>127&&v<160&&!W1252[c]){mangler=true;v=63}return v.toString(16).padStart(2,'0')}).join('');
+let rk=(x,y,w,h,r)=>{let q=r*.4477;return r?[n(x+r)+' '+n(y)+' m',n(x+w-r)+' '+n(y)+' l',[x+w-q,y,x+w,y+q,x+w,y+r].map(n).join(' ')+' c',n(x+w)+' '+n(y+h-r)+' l',[x+w,y+h-q,x+w-q,y+h,x+w-r,y+h].map(n).join(' ')+' c',n(x+r)+' '+n(y+h)+' l',[x+q,y+h,x,y+h-q,x,y+h-r].map(n).join(' ')+' c',n(x)+' '+n(y+r)+' l',[x,y+q,x+q,y,x+r,y].map(n).join(' ')+' c h'].join(' '):[x,y,w,h].map(n).join(' ')+' re'};
+function sti(d){let t=d.match(/[a-zA-Z]|-?(?:\d+\.?\d*|\.\d+)/g)||[],i=0,o=[],x=0,y=0,sx=0,sy=0,qx=0,qy=0,c='';let tal=()=>+t[i++];
+while(i<t.length){if(/[a-zA-Z]/.test(t[i]))c=t[i++];let r=c>='a',C=c.toUpperCase(),a=r?x:0,b=r?y:0;
+if(C==='M'){x=a+tal();y=b+tal();sx=x;sy=y;o.push(n(x)+' '+n(y)+' m');c=r?'l':'L'}else if(C==='L'){x=a+tal();y=b+tal();o.push(n(x)+' '+n(y)+' l')}else if(C==='H'){x=a+tal();o.push(n(x)+' '+n(y)+' l')}else if(C==='V'){y=b+tal();o.push(n(x)+' '+n(y)+' l')}
+else if(C==='C'||C==='S'){let p=C==='C'?[a+tal(),b+tal()]:[2*x-qx,2*y-qy];qx=a+tal();qy=b+tal();x=a+tal();y=b+tal();o.push([...p,qx,qy,x,y].map(n).join(' ')+' c')}else if(C==='Z'){x=sx;y=sy;o.push('h')}else throw Error('Ukendt sti '+c)}return o.join('\n')}
+function gå(e,arv){let g=a=>e.getAttribute(a),st={...arv};for(let a of['fill','stroke','stroke-width','stroke-linecap','stroke-linejoin','stroke-dasharray','fill-rule'])if(g(a)!=null)st[a]=g(a);
+let tf=g('transform'),nest=e.tagName==='svg'&&e!==doc,op=tf||nest;if(op)ud.push('q');
+if(nest)ud.push('1 0 0 1 '+g('x')+' '+g('y')+' cm 0 0 '+g('width')+' '+g('height')+' re W n');
+for(let[,f,v]of(tf||'').matchAll(/(\w+)\(([^)]*)\)/g)){let[a,b=0,c=0]=v.trim().split(/[\s,]+/).map(Number);if(f==='scale')ud.push(a+' 0 0 '+a+' 0 0 cm');else if(f==='translate')ud.push('1 0 0 1 '+a+' '+b+' cm');else{let q=a*Math.PI/180,C=Math.cos(q),S=Math.sin(q);ud.push([C,S,-S,C,b-b*C+c*S,c-b*S-c*C].map(v=>+v.toFixed(5)).join(' ')+' cm')}}
+let F=st.fill!=='none',S=st.stroke&&st.stroke!=='none',mal=()=>{if(F)ud.push(rgb(st.fill)+' rg');if(S)ud.push(rgb(st.stroke)+' RG '+(st['stroke-width']||1)+' w '+(st['stroke-linecap']==='round'?1:0)+' J '+(st['stroke-linejoin']==='round'?1:0)+' j ['+(st['stroke-dasharray']||'')+'] 0 d')},slut=F&&S?(st['fill-rule']==='evenodd'?'B*':'B'):F?(st['fill-rule']==='evenodd'?'f*':'f'):S?'S':'n',t=e.tagName;
+if(t==='path'){mal();ud.push(sti(g('d')),slut)}
+else if(t==='rect'){mal();let p=(a,m)=>{let v=g(a)||'0';return v.endsWith('%')?parseFloat(v)/100*m:+v};ud.push(rk(p('x',vw),p('y',vh),p('width',vw),p('height',vh),+g('rx')||0),slut)}
+else if(t==='circle'){mal();let r=+g('r');ud.push(rk((+g('cx')||0)-r,(+g('cy')||0)-r,2*r,2*r,r),slut)}
+else if(t==='text'){let z=+g('font-size'),fed=+g('font-weight')>=600,sk=+g('letter-spacing')||0,T=e.textContent;ctx.font=(fed?'bold ':'')+z+'px Helvetica,Arial,sans-serif';let w=ctx.measureText(T).width+sk*T.length,x=+g('x')-(g('text-anchor')==='middle'?w/2:g('text-anchor')==='end'?w:0);mal();
+let skriv=m=>ud.push('BT /F'+(g('font-style')==='italic'?3:fed?2:1)+' '+z+' Tf '+sk+' Tc '+m+' Tr 1 0 0 -1 '+n(x)+' '+g('y')+' Tm <'+tekst(T)+'> Tj ET');if(S)skriv(1);skriv(0)}
+for(let b of e.children)gå(b,st);if(op)ud.push('Q')}
+gå(doc,{fill:'#000000'});ud.push('Q');
+let te=t=>Uint8Array.from(t,c=>c.charCodeAt(0)&255),ind=await strøm(te(ud.join('\n')),new CompressionStream('deflate')),obj=['<</Type/Catalog/Pages 2 0 R/Lang(da)>>','<</Type/Pages/Kids[3 0 R]/Count 1>>','<</Type/Page/Parent 2 0 R/MediaBox[0 0 '+PW+' '+PH+']/Contents 4 0 R/Resources<</Font<</F1 5 0 R/F2 6 0 R/F3 7 0 R>>>>>>',null,...['Helvetica','Helvetica-Bold','Helvetica-Oblique'].map(f=>'<</Type/Font/Subtype/Type1/BaseFont/'+f+'/Encoding/WinAnsiEncoding>>'),'<</Title<feff'+[...(s.title||'Tidslinje')].flatMap(c=>[...Array(c.length).keys()].map(i=>c.charCodeAt(i).toString(16).padStart(4,'0'))).join('')+'>/Producer(Tidslinje-vaerksted)>>'];
+let dele=[te('%PDF-1.4\n%\xe2\xe3\xcf\xd3\n')],p=dele[0].length,off=[],skub=b=>{dele.push(b);p+=b.length};
+obj.forEach((o,i)=>{off.push(p);if(o)skub(te(i+1+' 0 obj\n'+o+'\nendobj\n'));else{skub(te('4 0 obj\n<</Length '+ind.length+'/Filter/FlateDecode>>\nstream\n'));skub(ind);skub(te('\nendstream\nendobj\n'))}});
+let x=p;skub(te('xref\n0 '+(obj.length+1)+'\n0000000000 65535 f \n'+off.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<</Size '+(obj.length+1)+'/Root 1 0 R/Info 8 0 R>>\nstartxref\n'+x+'\n%%EOF'));
+if(mangler)besked('PDF-filen er gemt, men et eller flere tegn (fx emoji) kan ikke vises i PDF og er erstattet af "?".');
+return new Blob(dele,{type:'application/pdf'})}
+
+/* ---------- Filer ---------- */
+const strøm=(b,T)=>new Response(new Blob([b]).stream().pipeThrough(T)).arrayBuffer().then(x=>new Uint8Array(x));
+function save(blob,ext){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Tidslinje'+(ext==='json'?'-projekt':'')+'.'+ext;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+const GEM={svg:()=>new Blob([tegnAlt().t],{type:'image/svg+xml;charset=utf-8'}),pdf:()=>pdf(tegnAlt().t),
+html:()=>new Blob([side(skærm(),'max-width:'+FORM[form()].w+'px;margin:auto')],{type:'text/html;charset=utf-8'}),
+json:()=>new Blob([JSON.stringify({format:'tidslinje-projekt',version:1,data:s},null,1)],{type:'application/json'}),
+png:()=>new Promise((ok,nej)=>{let g=tegnAlt(),k=Math.min(g.w<500?4:2.5,16000/g.h),img=new Image(),cv=document.createElement('canvas');cv.width=Math.round(g.w*k);cv.height=Math.round(g.h*k);
+img.onload=()=>{cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);URL.revokeObjectURL(img.src);cv.toBlob(b=>b?ok(b):nej(),'image/png')};img.onerror=nej;
+img.src=URL.createObjectURL(new Blob([g.t.replace('width="100%"','width="'+cv.width+'" height="'+cv.height+'"').replace(/style="[^"]*"/,'')],{type:'image/svg+xml;charset=utf-8'}))})};
+document.querySelectorAll('[data-gem]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{save(await GEM[b.dataset.gem](),b.dataset.gem)}catch{besked('Filen kunne ikke gemmes i denne browser.')}b.disabled=false});
+/* Kontrollerer en tilstand udefra. Returnerer en ren kopi eller null */
+function tjek(d){if(!d||d.v!==1||!Array.isArray(d.punkter))return null;let r=init(),t=(v,n)=>typeof v==='string'?v.slice(0,n):'';
+r.title=t(d.title,90);r.legend=t(d.legend,200);r.kilde=t(d.kilde,90);r.kredit=t(d.kredit,40);r.streg=d.streg===true;
+document.querySelectorAll('select[data-s]').forEach(e=>{let k=e.dataset.s;if([...e.options].some(o=>o.value===d[k]))r[k]=d[k]});if(d.retning==='vandret')r.retning='vandret';
+r.punkter=d.punkter.slice(0,MAXP).filter(q=>q&&typeof q==='object').map(q=>({d:t(q.d,60),t:t(q.t,600),i:Object.hasOwn(IKON,q.i)?q.i:'punkt'}));if(!r.punkter.length)r.punkter=[nyt()];return r}
+$('open').onclick=()=>$('file').click();
+$('file').onchange=async e=>{let f=e.target.files[0];e.target.value='';if(!f)return;let d;try{d=JSON.parse(await f.text())}catch{}
+let r=d?.format==='tidslinje-projekt'?tjek(d.data):null;if(!r)return besked('Filen kan ikke læses. Vælg en projektfil, der er gemt med "Gem projekt" i Tidslinje-værksted.');commit();s=r;åben=-1;besked();sync();commit()};
+
+/* ---------- Start. Det seneste arbejde ligger i browseren ---------- */
+$('version').textContent='Udviklet af RH - version '+VERSION;
+try{s=tjek(JSON.parse(localStorage.getItem(LAGER)))||s}catch{}
+sync();commit();
+</script>

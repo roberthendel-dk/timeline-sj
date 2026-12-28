@@ -1,0 +1,36 @@
+---
+title: Dokumentation til Tidslinje-værksted
+---
+
+# Dokumentation til Tidslinje-værksted
+
+[Åbn Tidslinje-værksted](index.html)
+
+Hele appen er én fil, `index.html`, som åbnes i en browser og virker offline. Intet bliver sendt til en server.
+
+## Sådan bruges den
+1. Skriv dato og tekst i punkterne, eller vælg "Indsæt fra tekst".
+2. Klik på symbolet ved et punkt for at vælge et andet.
+3. Vælg Lodret eller Vandret.
+4. Vælg "Kopiér embed-kode", eller gem som SVG, PNG, PDF eller HTML. "Gem projekt" gemmer en fil, der kan åbnes igen.
+
+Det seneste arbejde bliver gemt i browseren på den computer, du bruger. "Ny tidslinje" rydder det. Der kan være op til 40 punkter. Tomme punkter kommer ikke med i den færdige grafik.
+
+## Datoer
+"Sortér efter dato" læser fx `4. april 2024`, `fredag den 3. oktober 2025 kl. 8`, `1/2-24`, `2024-04-04`, `maj 2025`, `2024` og `kl. 14.30`. Kan en dato ikke læses, siger appen hvilken og ændrer ikke rækkefølgen.
+
+## Vandret
+Op til fire punkter står på én række. Flere fordeles på flere rækker, medmindre du selv vælger antallet.
+
+## Embed-koder
+| Type | Brug |
+|---|---|
+| Tilpasser sig skærmen | Anbefalet. Er pladsen under 600 pixel, vises den smalle, lodrette udgave. Ren HTML og SVG uden script. Fjerner CMS'et `<style>`, vises den brede udgave altid |
+| Ren SVG | Kun den viste grafik |
+| Iframe | Kun den viste grafik, hvis CMS'et ikke tillader SVG |
+
+## Ret i koden
+`VERSION`, `KREDIT` og `FONT` står øverst i scriptet, symbolerne i `IKON` og målene i `FORM`.
+
+## Test
+`python3 tests/test.py` kræver Python-pakken `playwright` og Chrome.
