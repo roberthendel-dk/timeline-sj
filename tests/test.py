@@ -28,7 +28,16 @@ with sync_playwright() as p:
         with g.expect_download() as d: g.click(f'[data-gem={e}]')
         d.value.save_as(O+n)
     for e in ['svg','png','pdf','html','json']: gem(e,'lodret.'+e)
-    g.click('[data-r=vandret]'); g.screenshot(path=O+'vandret_app.png')
+    # pulserende symbol: bevæger sig i browseren, men er ikke med i PNG og PDF
+    assert g.locator('.tv-puls').count()==0 and g.is_hidden('#ftempo')
+    g.check('#punkter>li[data-n="3"] [data-p=puls]'); g.select_option('[data-s=tempo]','hurtig')
+    R="new Promise(ok=>{let e=document.querySelector('.tv-puls'),a=getComputedStyle(e).transform;setTimeout(()=>ok(a!==getComputedStyle(e).transform),150)})"
+    assert g.evaluate(R) or g.evaluate(R)
+    assert '1.2s' in g.locator('.tv-puls').get_attribute('style')
+    assert 'puls' not in g.evaluate('stille(tegnAlt().t)') and g.evaluate("tjek(JSON.parse(JSON.stringify(s))).punkter[3].puls")
+    g.emulate_media(reduced_motion='reduce'); assert g.evaluate("getComputedStyle(document.querySelector('.tv-puls')).animationName")=='none'; g.emulate_media(reduced_motion='no-preference')
+    g.evaluate("document.getAnimations().forEach(a=>{a.pause();a.currentTime=500})"); g.screenshot(path=O+'puls_lodret.png')
+    g.click('[data-r=vandret]'); g.evaluate("document.getAnimations().forEach(a=>{a.pause();a.currentTime=500})"); g.screenshot(path=O+'vandret_app.png')
     for e in ['png','pdf','html']: gem(e,'vandret.'+e)
     g.click('#export'); codes=[]
     for i in range(3):

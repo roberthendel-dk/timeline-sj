@@ -20,7 +20,7 @@ dialog{border:none;border-radius:12px;width:min(540px,95%);color:inherit}dialog:
 .sym{padding:4px;width:42px;height:42px;flex:none;display:grid;place-items:center}.sym svg{display:block}
 #punkter textarea{margin-top:6px;resize:vertical;min-height:66px;line-height:1.4;field-sizing:content}
 .vaelg{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:8px}.vaelg button{padding:5px 0;display:grid;place-items:center;min-height:40px;font-size:11px;font-weight:500}.vaelg button[aria-pressed=true]{background:#ffe3bf;color:#231f20;border-color:#f58b1b}
-.bund{display:flex;gap:6px;margin-top:6px}.bund button{padding:5px 10px;font-size:12px}.bund button:last-child{margin-left:auto}
+.bund{display:flex;gap:6px;margin-top:6px}.bund button{padding:5px 10px;font-size:12px}.bund button:last-child{margin-left:auto}.bund label{margin:0 0 0 4px;font-size:12px;font-weight:500;align-self:center;display:flex;gap:5px;align-items:center}.bund input{margin:0}
 .knap{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:18px}.knap #ny{grid-column:1/-1}
 #paper{min-height:200px}#paper svg{box-shadow:0 3px 20px #231f2012;margin:0 auto}#paper [data-i]{cursor:pointer}
 #msg{background:#231f20;color:#fcf9f4;border-radius:7px;padding:10px 12px;margin-bottom:12px;display:flex;justify-content:space-between;gap:10px;align-items:center}#msg button{padding:4px 10px}
@@ -40,6 +40,7 @@ article footer{margin-top:14px}#version{text-align:center;margin:0;padding:18px 
 <label id="fbredde">Bredde<select data-s="bredde"><option value="smal">Smal, som en faktaboks</option><option value="bred">Bred, som hele spalten</option></select></label>
 <label id="fraekke">Punkter pr. række<select data-s="raekke"><option value="0">Automatisk</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
 <label id="fstreg"><input data-s="streg" type="checkbox"> Streg mellem symbolerne</label>
+<label id="ftempo" hidden>Pulsens tempo<select data-s="tempo"><option value="rolig">Rolig</option><option value="normal">Normal</option><option value="hurtig">Hurtig</option></select></label>
 <label>Farve<select data-s="color"><option value="#f58b1b">Orange</option><option value="#0064af">Blå</option><option value="#007365">Grøn</option><option value="#7745b4">Lilla</option></select></label>
 <label>Baggrund<select data-s="bg"><option value="#fcf9f4">Creme</option><option value="#ffffff">Hvid</option></select></label>
 <label>Kilde nederst til venstre<input data-s="kilde" maxlength="90" placeholder="Fx: Kilde: Fødevarestyrelsen"></label>
@@ -57,7 +58,7 @@ article footer{margin-top:14px}#version{text-align:center;margin:0;padding:18px 
 <script>
 'use strict';
 /* Versionsnummer og standardkredit rettes her */
-const VERSION='1.2',KREDIT='Grafik: Robert Hendel',FONT='Helvetica,Arial,sans-serif',MAXP=40;
+const VERSION='1.3',KREDIT='Grafik: Robert Hendel',FONT='Helvetica,Arial,sans-serif',MAXP=40;
 const $=id=>document.getElementById(id),clamp=(x,l,h)=>Math.max(l,Math.min(h,x));
 const esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 
@@ -74,13 +75,19 @@ person:['Person','<circle cx="12" cy="9.2" r="2.4"/>'+p('M7.4 17C7.4 12.6 16.6 1
 politi:['Politi',p('M12 6.4L16.5 8V12C16.5 14.8 14.6 16.7 12 17.7C9.4 16.7 7.5 14.8 7.5 12V8Z')],bil:['Bil',p('M6.8 15V12L8.4 8.6H15.6L17.2 12V15ZM6.8 12H17.2M8.6 15V16.4M15.4 15V16.4')],
 tal:['Nummer',''],punkt:['Punkt',''],ingen:['Intet','']};
 /* Symbol med midte i (x,y). Ringen er 33 enheder bred ligesom i forlægget */
+/* Ringen ligger bag symbolet og bliver ikke bredere, end at datoen kan læses. Uden CSS er den usynlig */
+const puls=(q,x,y)=>{if(!q.puls||q.i==='ingen')return'';let l=q.i==='punkt',c=s.color;return'<g transform="translate('+x+' '+y+')"><circle class="tv-puls" r="'+(l?9:16)+'" fill="'+c+'" fill-opacity=".38" stroke="'+c+'" stroke-width="'+(l?1:1.6)+'" opacity="0" style="animation:tv-puls-'+(l?'lille':'stor')+' '+TEMPO[s.tempo]+'s ease-out infinite;transform-origin:0 0"/></g>'+(l?'':'<circle cx="'+x+'" cy="'+y+'" r="16" fill="'+s.bg+'"/>')};
+const PULSCSS='<style>@keyframes tv-puls-stor{0%{transform:scale(1);opacity:1}80%,100%{transform:scale(1.8);opacity:0}}@keyframes tv-puls-lille{0%{transform:scale(1);opacity:1}80%,100%{transform:scale(2.8);opacity:0}}@media(prefers-reduced-motion:reduce){.tv-puls{animation:none!important}}</style>';
+/* Billeder og PDF kan ikke bevæge sig, så ringen udelades */
+const stille=t=>t.replace(PULSCSS,'').replace(/<g transform="[^"]*"><circle class="tv-puls"[^>]*\/><\/g>/g,'');
 function ikon(k,x,y,c,nr=1,s=1.5){
 if(k==='ingen')return'';if(k==='punkt')return'<circle cx="'+x+'" cy="'+y+'" r="'+6*s+'" fill="'+c+'"/>';
 return'<g transform="translate('+(x-12*s)+' '+(y-12*s)+') scale('+s+')" fill="none" stroke="'+c+'" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10.5" stroke-width="1.9"/>'+(k==='tal'?tegn(nr,nr>9?10:12):IKON[k][1]).replaceAll('FARVE',c)+'</g>'}
 
 /* ---------- Tilstand ---------- */
-const nyt=()=>({d:'',t:'',i:'glad'});
-const init=()=>({v:1,title:'Tidslinje',legend:'',retning:'lodret',bredde:'smal',raekke:'0',streg:true,color:'#f58b1b',bg:'#fcf9f4',kilde:'',kredit:KREDIT,punkter:[nyt(),nyt(),nyt()].map(x=>({...x,i:'punkt'}))});
+const TEMPO={rolig:3,normal:2,hurtig:1.2}; /* sekunder pr. puls, som i Kort-værksted */
+const nyt=()=>({d:'',t:'',i:'glad',puls:false});
+const init=()=>({v:1,title:'Tidslinje',legend:'',retning:'lodret',bredde:'smal',raekke:'0',streg:true,tempo:'normal',color:'#f58b1b',bg:'#fcf9f4',kilde:'',kredit:KREDIT,punkter:[nyt(),nyt(),nyt()].map(x=>({...x,i:'punkt'}))});
 const EKS={title:'Sagen om den nye cykelsti',legend:'Opdigtet eksempel',punkter:[{d:'12. marts 2024',t:'Borgere afleverer 800 underskrifter og beder om en cykelsti til skolen.',i:'person'},{d:'3. september 2024',t:'Byrådet afsætter penge til cykelstien i budgettet.',i:'glad'},{d:'20. februar 2025',t:'Prisen stiger, og projektet bliver sat på pause.',i:'neutral'},{d:'9. juni 2025',t:'Forvaltningen anbefaler at droppe cykelstien.',i:'sur'}]};
 let s=init();
 const fyldt=()=>s.punkter.filter(q=>q.d.trim()||q.t.trim());
@@ -111,19 +118,19 @@ if(fo==='vandret'){
 let n=pk.length,ant=+s.raekke||(n<=4?n:Math.ceil(n/Math.ceil(n/4)));ant=Math.max(1,Math.min(ant,n||1));let gab=30,kol=(B-gab*(ant-1))/ant;
 y+=hoved?44:10;
 for(let r=0;r<n;r+=ant){let bund=y;ud+='<rect x="'+m+'" y="'+(y-2.5).toFixed(1)+'" width="'+B+'" height="5" fill="'+c+'"/>';
-pk.slice(r,r+ant).forEach((q,j)=>{let x=+(m+j*(kol+gab)).toFixed(1),t=q.i==='ingen'?'':'<rect x="'+(j?x-7:x)+'" y="'+(y-19).toFixed(1)+'" width="'+(q.i==='punkt'?(j?32:25):j?47:40)+'" height="38" fill="'+s.bg+'"/>'+ikon(q.i,x+(q.i==='punkt'?9:16.5),+y.toFixed(1),c,r+j+1);
+pk.slice(r,r+ant).forEach((q,j)=>{let x=+(m+j*(kol+gab)).toFixed(1),t=q.i==='ingen'?'':'<rect x="'+(j?x-7:x)+'" y="'+(y-19).toFixed(1)+'" width="'+(q.i==='punkt'?(j?32:25):j?47:40)+'" height="38" fill="'+s.bg+'"/>'+puls(q,x+(q.i==='punkt'?9:16.5),+y.toFixed(1))+ikon(q.i,x+(q.i==='punkt'?9:16.5),+y.toFixed(1),c,r+j+1);
 let[a,b]=blok(q,x,y+(indryk?50:36),kol);ud+=gr(q,t+a);bund=Math.max(bund,b)});
 y=bund+(r+ant<n?58:0)}
 }else{
 if(hoved){y+=fo==='smal'?31:34;ud+='<rect x="'+m+'" y="'+y.toFixed(1)+'" width="'+B+'" height="5" fill="'+c+'"/>';y+=5}else y=m-32;
-y+=51;pk.forEach((q,j)=>{let cy=+(y-6.5).toFixed(1),[a,b]=blok(q,m+indryk,y,B-indryk),næste=b+lh*2,t=q.i==='ingen'?'':ikon(q.i,m+16.5,cy,c,j+1),sidst=j===pk.length-1;
+y+=51;pk.forEach((q,j)=>{let cy=+(y-6.5).toFixed(1),[a,b]=blok(q,m+indryk,y,B-indryk),næste=b+lh*2,t=q.i==='ingen'?'':puls(q,m+16.5,cy)+ikon(q.i,m+16.5,cy,c,j+1),sidst=j===pk.length-1;
 if(s.streg&&indryk&&!sidst){let r0=q.i==='ingen'?0:q.i==='punkt'?15:23,k=pk[j+1].i,r1=k==='ingen'?0:k==='punkt'?15:23;ud+='<path d="M'+(m+16.5)+' '+(cy+r0)+'V'+(næste-6.5-r1).toFixed(1)+'" stroke="'+c+'" stroke-width="2.5" stroke-linecap="round" fill="none"/>'}
 ud+=gr(q,t+a);y=sidst?b:næste})}
 /* Kilde og kredit. På samme linje, hvis der er plads */
 let ki=s.kilde.trim(),kr=s.kredit.trim();if(ki||kr){y+=kz*3;if(ki&&kr&&width(ki,kz)+width(kr,kz)+24>B){for(let l of linjer(ki,B,kz)){ud+=txt(m,y,l,kz,400,'#5f5852');y+=kz*1.4}ud+=txt(m,y,kr,kz,400,'#5f5852')}
 else{if(ki)ud+=txt(m,y,ki,kz,400,'#5f5852');if(kr)ud+=txt(w-m,y,kr,kz,400,'#5f5852',' text-anchor="end"')}y+=24}else y+=36;
 let h=Math.ceil(y),max=fo==='smal'?'max-width:448px;':'';
-return{w,h,t:'<svg xmlns="http://www.w3.org/2000/svg" width="100%" viewBox="0 0 '+w+' '+h+'" style="display:block;width:100%;'+max+'height:auto" font-family="'+FONT+'" role="img" aria-label="'+esc(alt())+'"><rect width="100%" height="100%" fill="'+s.bg+'"/>'+ud+'</svg>'}}
+return{w,h,t:'<svg xmlns="http://www.w3.org/2000/svg" width="100%" viewBox="0 0 '+w+' '+h+'" style="display:block;width:100%;'+max+'height:auto" font-family="'+FONT+'" role="img" aria-label="'+esc(alt())+'"><rect width="100%" height="100%" fill="'+s.bg+'"/>'+(pk.some(q=>q.puls&&q.i!=='ingen')?PULSCSS:'')+ud+'</svg>'}}
 const alt=()=>[s.title,s.legend,...fyldt().map(q=>[q.d.trim(),q.t.trim()].filter(Boolean).join(': ')),s.kilde,s.kredit].map(t=>t.replace(/\s+/g,' ').trim().replace(/\.$/,'')).filter(Boolean).join('. ');
 /* Bred og smal udgave i samme kode. Den smalle vises, når pladsen er under 600 pixel. Fjerner CMS'et <style>, vises den brede altid */
 function skærm(){let fo=form(),g=tegnAlt(fo).t;if(fo==='smal')return g;
@@ -135,10 +142,10 @@ let åben=-1;
 const lille=(k,nr)=>k==='ingen'?'Intet':'<svg width="28" height="28" viewBox="0 0 36 36" font-family="'+FONT+'" aria-hidden="true">'+ikon(k,18,18,'#231f20',nr)+'</svg>';
 function liste(){$('punkter').innerHTML=s.punkter.map((q,i)=>'<li data-n="'+i+'"><div class="top"><button class="sym" data-a="sym" aria-expanded="'+(åben===i)+'" aria-label="Symbol: '+IKON[q.i][0]+'" title="Vælg symbol">'+(q.i==='ingen'?'–':lille(q.i,i+1))+'</button><input data-p="d" maxlength="60" aria-label="Dato for punkt '+(i+1)+'" placeholder="Dato, fx 4. april 2024" value="'+esc(q.d)+'"></div>'
 +(åben===i?'<div class="vaelg" role="group" aria-label="Symboler">'+Object.keys(IKON).map(k=>'<button data-ikon="'+k+'" aria-pressed="'+(k===q.i)+'" title="'+IKON[k][0]+'" aria-label="'+IKON[k][0]+'">'+lille(k,i+1)+'</button>').join('')+'</div>':'')
-+'<textarea data-p="t" maxlength="600" rows="2" aria-label="Tekst til punkt '+(i+1)+'" placeholder="Hvad skete der?">'+esc(q.t)+'</textarea><div class="bund"><button data-a="op" aria-label="Flyt punkt '+(i+1)+' op"'+(i?'':' disabled')+'>↑</button><button data-a="ned" aria-label="Flyt punkt '+(i+1)+' ned"'+(i<s.punkter.length-1?'':' disabled')+'>↓</button><button data-a="fjern" aria-label="Fjern punkt '+(i+1)+'">Fjern</button></div></li>').join('');
++'<textarea data-p="t" maxlength="600" rows="2" aria-label="Tekst til punkt '+(i+1)+'" placeholder="Hvad skete der?">'+esc(q.t)+'</textarea><div class="bund"><button data-a="op" aria-label="Flyt punkt '+(i+1)+' op"'+(i?'':' disabled')+'>↑</button><button data-a="ned" aria-label="Flyt punkt '+(i+1)+' ned"'+(i<s.punkter.length-1?'':' disabled')+'>↓</button><label><input type="checkbox" data-p="puls"'+(q.puls?' checked':'')+(q.i==='ingen'?' disabled':'')+'> Pulserende</label><button data-a="fjern" aria-label="Fjern punkt '+(i+1)+'">Fjern</button></div></li>').join('');
 $('ny').disabled=s.punkter.length>=MAXP}
 const felt=(i,sel)=>document.querySelector('#punkter>li[data-n="'+i+'"] '+sel);
-$('punkter').addEventListener('input',e=>{let k=e.target.dataset.p;if(!k)return;s.punkter[e.target.closest('li').dataset.n][k]=e.target.value;show();commitSnart()});
+$('punkter').addEventListener('input',e=>{let k=e.target.dataset.p;if(!k)return;s.punkter[e.target.closest('li').dataset.n][k]=e.target.type==='checkbox'?e.target.checked:e.target.value;show();commitSnart()});
 $('punkter').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.p==='d'){e.preventDefault();felt(e.target.closest('li').dataset.n,'textarea').focus()}});
 $('punkter').addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;let i=+b.closest('li').dataset.n,a=b.dataset.a,P=s.punkter;
 if(b.dataset.ikon){P[i].i=b.dataset.ikon;åben=-1;færdig();return felt(i,'.sym').focus()}
@@ -176,7 +183,7 @@ $('indok').onclick=()=>{let n=læs($('indtekst').value),f=fyldt(),plads=MAXP-f.l
 /* ---------- Visning, fortryd og gentag ---------- */
 function besked(t){$('msg').hidden=!t;$('msg').firstChild.textContent=t||'';if(t)$('msg').scrollIntoView({block:'nearest'})}$('msg').lastChild.onclick=()=>besked();
 function show(){$('paper').innerHTML=tegnAlt(form(),true).t;let n=fyldt().length,v=s.retning==='vandret';$('status').textContent=n===1?'1 punkt':n+' punkter';
-document.querySelectorAll('[data-r]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===s.retning));$('fbredde').hidden=$('fstreg').hidden=v;$('fraekke').hidden=!v;
+document.querySelectorAll('[data-r]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===s.retning));$('fbredde').hidden=$('fstreg').hidden=v;$('fraekke').hidden=!v;$('ftempo').hidden=!s.punkter.some(q=>q.puls&&q.i!=='ingen');
 for(let b of[$('export'),$('mobilvis'),...document.querySelectorAll('[data-gem]')])b.disabled=!n&&b.dataset.gem!=='json'}
 let hist=[],pos=-1,zt=0;const LAGER='tidslinje-vaerksted';
 function commit(){clearTimeout(zt);let j=JSON.stringify(s);try{localStorage.setItem(LAGER,j)}catch{}if(j!==hist[pos]){hist=hist.slice(Math.max(0,pos-198),pos+1);hist.push(j);pos=hist.length-1}knapper()}
@@ -235,18 +242,18 @@ return new Blob(dele,{type:'application/pdf'})}
 /* ---------- Filer ---------- */
 const strøm=(b,T)=>new Response(new Blob([b]).stream().pipeThrough(T)).arrayBuffer().then(x=>new Uint8Array(x));
 function save(blob,ext){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Tidslinje'+(ext==='json'?'-projekt':'')+'.'+ext;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
-const GEM={svg:()=>new Blob([tegnAlt().t],{type:'image/svg+xml;charset=utf-8'}),pdf:()=>pdf(tegnAlt().t),
+const GEM={svg:()=>new Blob([tegnAlt().t],{type:'image/svg+xml;charset=utf-8'}),pdf:()=>pdf(stille(tegnAlt().t)),
 html:()=>new Blob([side(skærm(),'max-width:'+FORM[form()].w+'px;margin:auto')],{type:'text/html;charset=utf-8'}),
 json:()=>new Blob([JSON.stringify({format:'tidslinje-projekt',version:1,data:s},null,1)],{type:'application/json'}),
 png:()=>new Promise((ok,nej)=>{let g=tegnAlt(),k=Math.min(g.w<500?4:2.5,16000/g.h),img=new Image(),cv=document.createElement('canvas');cv.width=Math.round(g.w*k);cv.height=Math.round(g.h*k);
 img.onload=()=>{cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);URL.revokeObjectURL(img.src);cv.toBlob(b=>b?ok(b):nej(),'image/png')};img.onerror=nej;
-img.src=URL.createObjectURL(new Blob([g.t.replace('width="100%"','width="'+cv.width+'" height="'+cv.height+'"').replace(/style="[^"]*"/,'')],{type:'image/svg+xml;charset=utf-8'}))})};
+img.src=URL.createObjectURL(new Blob([stille(g.t).replace('width="100%"','width="'+cv.width+'" height="'+cv.height+'"').replace(/style="[^"]*"/,'')],{type:'image/svg+xml;charset=utf-8'}))})};
 document.querySelectorAll('[data-gem]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{save(await GEM[b.dataset.gem](),b.dataset.gem)}catch{besked('Filen kunne ikke gemmes i denne browser.')}b.disabled=false});
 /* Kontrollerer en tilstand udefra. Returnerer en ren kopi eller null */
 function tjek(d){if(!d||d.v!==1||!Array.isArray(d.punkter))return null;let r=init(),t=(v,n)=>typeof v==='string'?v.slice(0,n):'';
 r.title=t(d.title,90);r.legend=t(d.legend,200);r.kilde=t(d.kilde,90);r.kredit=t(d.kredit,40);r.streg=d.streg===true;
 document.querySelectorAll('select[data-s]').forEach(e=>{let k=e.dataset.s;if([...e.options].some(o=>o.value===d[k]))r[k]=d[k]});if(d.retning==='vandret')r.retning='vandret';
-r.punkter=d.punkter.slice(0,MAXP).filter(q=>q&&typeof q==='object').map(q=>({d:t(q.d,60),t:t(q.t,600),i:Object.hasOwn(IKON,q.i)?q.i:'punkt'}));if(!r.punkter.length)r.punkter=[nyt()];return r}
+r.punkter=d.punkter.slice(0,MAXP).filter(q=>q&&typeof q==='object').map(q=>({d:t(q.d,60),t:t(q.t,600),i:Object.hasOwn(IKON,q.i)?q.i:'punkt',puls:q.puls===true}));if(!r.punkter.length)r.punkter=[nyt()];return r}
 $('open').onclick=()=>$('file').click();
 $('file').onchange=async e=>{let f=e.target.files[0];e.target.value='';if(!f)return;let d;try{d=JSON.parse(await f.text())}catch{}
 let r=d?.format==='tidslinje-projekt'?tjek(d.data):null;if(!r)return besked('Filen kan ikke læses. Vælg en projektfil, der er gemt med "Gem projekt" i Tidslinje-værksted.');commit();s=r;åben=-1;besked();sync();commit()};

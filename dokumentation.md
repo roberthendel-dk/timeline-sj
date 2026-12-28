@@ -25,6 +25,9 @@ Symbolerne er forbundet af en streg. Fjern fluebenet ved "Streg mellem symbolern
 ## Vandret
 Op til fire punkter står på én række. Flere fordeles på flere rækker, medmindre du selv vælger antallet.
 
+## Pulserende symbol
+Sæt flueben ved "Pulserende" på et punkt for at få en ring til at brede sig ud fra symbolet. Tempoet kan være roligt (3 sekunder), normalt (2) eller hurtigt (1,2) og gælder hele tidslinjen. Animationen er ren CSS og virker i SVG, HTML og alle embed-koder. PNG og PDF viser symbolet uden ring. Det samme gør CMS'er, der fjerner `<style>`, og læsere, der har slået animationer fra.
+
 ## Farver
 Paletten er den samme som i Kort-værksted: orange, blå, grøn eller lilla på creme eller hvid bund. Orange på creme er standard. Projekter med de tidligere farver åbnes i standardfarverne.
 
