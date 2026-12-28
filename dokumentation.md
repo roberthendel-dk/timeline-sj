@@ -19,6 +19,9 @@ Det seneste arbejde bliver gemt i browseren på den computer, du bruger. "Ny tid
 ## Datoer
 "Sortér efter dato" læser fx `4. april 2024`, `fredag den 3. oktober 2025 kl. 8`, `1/2-24`, `2024-04-04`, `maj 2025`, `2024` og `kl. 14.30`. Kan en dato ikke læses, siger appen hvilken og ændrer ikke rækkefølgen.
 
+## Lodret
+Symbolerne er forbundet af en streg. Fjern fluebenet ved "Streg mellem symbolerne" for at slå den fra.
+
 ## Vandret
 Op til fire punkter står på én række. Flere fordeles på flere rækker, medmindre du selv vælger antallet.
 

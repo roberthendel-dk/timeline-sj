@@ -16,6 +16,7 @@ with sync_playwright() as p:
     g.on('pageerror',lambda e:err.append(str(e))); g.on('console',lambda m:m.type=='error' and err.append(m.text))
     g.goto(APP); g.screenshot(path=O+'tom.png')
     assert g.is_disabled('#export')
+    assert g.is_checked('[data-s=streg]') and g.locator('#paper path[stroke-width="2.5"]').count()==2
     g.click('#ind'); g.fill('#indtekst',T); g.click('#indok'); g.click('#sorter')
     P=g.evaluate('s.punkter'); print([(q['d'],q['t'][:25]) for q in P]); assert [q['d'][-4:] for q in P]==['2024','2025','2025','2025'] and P[1]['d'].startswith('8.') and P[3]['d'].startswith('3.')
     for i,k in enumerate(['glad','neutral','glad','sur']):

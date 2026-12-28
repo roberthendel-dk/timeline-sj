@@ -57,7 +57,7 @@ article footer{margin-top:14px}#version{text-align:center;margin:0;padding:18px 
 <script>
 'use strict';
 /* Versionsnummer og standardkredit rettes her */
-const VERSION='1.1',KREDIT='Grafik: Robert Hendel',FONT='Helvetica,Arial,sans-serif',MAXP=40;
+const VERSION='1.2',KREDIT='Grafik: Robert Hendel',FONT='Helvetica,Arial,sans-serif',MAXP=40;
 const $=id=>document.getElementById(id),clamp=(x,l,h)=>Math.max(l,Math.min(h,x));
 const esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 
@@ -80,7 +80,7 @@ return'<g transform="translate('+(x-12*s)+' '+(y-12*s)+') scale('+s+')" fill="no
 
 /* ---------- Tilstand ---------- */
 const nyt=()=>({d:'',t:'',i:'glad'});
-const init=()=>({v:1,title:'Tidslinje',legend:'',retning:'lodret',bredde:'smal',raekke:'0',streg:false,color:'#f58b1b',bg:'#fcf9f4',kilde:'',kredit:KREDIT,punkter:[nyt(),nyt(),nyt()].map(x=>({...x,i:'punkt'}))});
+const init=()=>({v:1,title:'Tidslinje',legend:'',retning:'lodret',bredde:'smal',raekke:'0',streg:true,color:'#f58b1b',bg:'#fcf9f4',kilde:'',kredit:KREDIT,punkter:[nyt(),nyt(),nyt()].map(x=>({...x,i:'punkt'}))});
 const EKS={title:'Sagen om den nye cykelsti',legend:'Opdigtet eksempel',punkter:[{d:'12. marts 2024',t:'Borgere afleverer 800 underskrifter og beder om en cykelsti til skolen.',i:'person'},{d:'3. september 2024',t:'Byrådet afsætter penge til cykelstien i budgettet.',i:'glad'},{d:'20. februar 2025',t:'Prisen stiger, og projektet bliver sat på pause.',i:'neutral'},{d:'9. juni 2025',t:'Forvaltningen anbefaler at droppe cykelstien.',i:'sur'}]};
 let s=init();
 const fyldt=()=>s.punkter.filter(q=>q.d.trim()||q.t.trim());
