@@ -28,6 +28,9 @@ with sync_playwright() as p:
         with g.expect_download() as d: g.click(f'[data-gem={e}]')
         d.value.save_as(O+n)
     for e in ['svg','png','pdf','html','json']: gem(e,'lodret.'+e)
+    # perioder, årstider og årtier i "Indsæt fra tekst" og sortering
+    assert g.evaluate("t=>læs(t).map(q=>q.d+'|'+q.t)","2016-2018: a\n2016–2018: b\n1990'erne: c\nsommeren 2023 – d\n2016 – 2018\ne\nJuni 2014: f\n2014: g\n2014 – h\n2024-04-04: i\n2020\tj")==['2016-2018|a','2016–2018|b',"1990'erne|c",'sommeren 2023|d','2016 – 2018|e','Juni 2014|f','2014|g','2014|h','2024-04-04|i','2020|j']
+    assert g.evaluate("l=>l.map(t=>nøgle(t).n).every((v,i,a)=>!i||v>a[i-1])",["1990'erne",'2016–2018','sommeren 2023','maj 2024'])
     # pulserende symbol: bevæger sig i browseren, men er ikke med i PNG og PDF
     assert g.locator('.tv-puls').count()==0 and g.is_hidden('#ftempo')
     g.check('#punkter>li[data-n="3"] [data-p=puls]'); g.select_option('[data-s=tempo]','hurtig')

@@ -17,7 +17,7 @@ Hele appen er én fil, `index.html`, som åbnes i en browser og virker offline. 
 Det seneste arbejde bliver gemt i browseren på den computer, du bruger. "Ny tidslinje" rydder det. Der kan være op til 40 punkter. Tomme punkter kommer ikke med i den færdige grafik.
 
 ## Datoer
-"Sortér efter dato" læser fx `4. april 2024`, `fredag den 3. oktober 2025 kl. 8`, `1/2-24`, `2024-04-04`, `maj 2025`, `2024` og `kl. 14.30`. Kan en dato ikke læses, siger appen hvilken og ændrer ikke rækkefølgen.
+"Sortér efter dato" læser fx `4. april 2024`, `fredag den 3. oktober 2025 kl. 8`, `1/2-24`, `2024-04-04`, `maj 2025`, `2024`, `2016-2018`, `sommeren 2023`, `1990'erne` og `kl. 14.30`. Kan en dato ikke læses, siger appen hvilken og ændrer ikke rækkefølgen.
 
 ## Lodret
 Symbolerne er forbundet af en streg. Fjern fluebenet ved "Streg mellem symbolerne" for at slå den fra.
