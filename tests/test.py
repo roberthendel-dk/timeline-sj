@@ -57,7 +57,7 @@ with sync_playwright() as p:
         bad=g.evaluate("fo=>{let d=document.createElement('div');d.style.width=FORM[fo].w+'px';d.innerHTML=tegnAlt(fo).t;document.body.append(d);let w=FORM[fo].w,h=+d.firstChild.getAttribute('viewBox').split(' ')[3];let r=[...d.querySelectorAll('svg>text,svg>g>text')].filter(t=>{let b=t.getBBox();return b.x<40||b.x+b.width>w-40||b.y+b.height>h}).map(t=>t.textContent);d.remove();return r}",fo); assert not bad,(fo,bad); assert g.evaluate("linjer('den 8. januar 2025 og 10.000 kroner kl. 14.30',90,19).some(l=>/8\\.$|10\\.000$|kl\\.$/.test(l))") is False
         g.evaluate("fo=>{s.retning=fo==='vandret'?fo:'lodret';if(fo!=='vandret')s.bredde=fo;sync()}",fo); gem('png','alle_'+fo+'.png'); 
     gem('pdf','alle.pdf')
-    g.click('#undo'); g.reload(); assert len(g.evaluate('s.punkter'))==23
+    g.click('#undo'); g.reload(); assert len(g.evaluate('s.punkter'))==g.evaluate('Object.keys(IKON).length')
     g.set_input_files('#file',O+'lodret.json'); g.wait_for_timeout(200); assert g.evaluate('s.punkter[3].i')=='sur' and g.evaluate('s.retning')=='lodret'
     print(g.evaluate("['maj 2025','2024','kl. 14.30','fredag den 3. okt. 2025 kl. 8','1/2-24','ukendt'].map(nøgle)"))
     m=b.new_page(viewport={'width':375,'height':800}); m.goto(APP); m.click('#eks'); m.screenshot(path=O+'mobilapp.png'); assert m.evaluate('document.documentElement.scrollWidth')<=375
