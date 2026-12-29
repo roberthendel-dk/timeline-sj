@@ -58,7 +58,7 @@ article footer{margin-top:14px}#version{text-align:center;margin:0;padding:18px 
 <script>
 'use strict';
 /* Versionsnummer og standardkredit rettes her */
-const VERSION='1.6',KREDIT='Grafik: Robert Hendel',FONT='Helvetica,Arial,sans-serif',MAXP=40;
+const VERSION='1.7',KREDIT='Grafik: Robert Hendel',FONT='Helvetica,Arial,sans-serif',MAXP=40;
 const $=id=>document.getElementById(id),clamp=(x,l,h)=>Math.max(l,Math.min(h,x));
 const esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 
@@ -198,7 +198,7 @@ function show(){$('paper').innerHTML=tegnAlt(form(),true).t;let n=fyldt().length
 document.querySelectorAll('[data-r]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===s.retning));$('fbredde').hidden=$('fstreg').hidden=v;$('fraekke').hidden=!v;$('ftempo').hidden=!s.punkter.some(q=>q.puls&&q.i!=='ingen');
 for(let b of[$('export'),$('mobilvis'),...document.querySelectorAll('[data-gem]')])b.disabled=!n&&b.dataset.gem!=='json'}
 let hist=[],pos=-1,zt=0;const LAGER='tidslinje-vaerksted';
-function commit(){clearTimeout(zt);let j=JSON.stringify(s);try{localStorage.setItem(LAGER,j)}catch{}if(j!==hist[pos]){hist=hist.slice(Math.max(0,pos-198),pos+1);hist.push(j);pos=hist.length-1}knapper()}
+function commit(){clearTimeout(zt);let j=JSON.stringify(s);/* Gemmer kun ændringer, så en gammel fane i browseren ikke skriver oven i en nyere */if(j!==hist[pos]){try{localStorage.setItem(LAGER,j)}catch{}hist=hist.slice(Math.max(0,pos-198),pos+1);hist.push(j);pos=hist.length-1}knapper()}
 const knapper=()=>{$('undo').disabled=pos<1;$('redo').disabled=pos>=hist.length-1},commitSnart=()=>{clearTimeout(zt);zt=setTimeout(commit,450)};
 function sync(){document.querySelectorAll('[data-s]').forEach(e=>e[e.type==='checkbox'?'checked':'value']=s[e.dataset.s]);liste();show()}
 function færdig(){liste();show();commit()}
@@ -273,5 +273,5 @@ let r=d?.format==='tidslinje-projekt'?tjek(d.data):null;if(!r)return besked('Fil
 /* ---------- Start. Det seneste arbejde ligger i browseren ---------- */
 $('version').textContent='Udviklet af RH - version '+VERSION;
 try{s=tjek(JSON.parse(localStorage.getItem(LAGER)))||s}catch{}
-sync();commit();
+sync();hist=[JSON.stringify(s)];pos=0;knapper();
 </script>

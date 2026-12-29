@@ -61,4 +61,6 @@ with sync_playwright() as p:
     g.set_input_files('#file',O+'lodret.json'); g.wait_for_timeout(200); assert g.evaluate('s.punkter[3].i')=='sur' and g.evaluate('s.retning')=='lodret'
     print(g.evaluate("['maj 2025','2024','kl. 14.30','fredag den 3. okt. 2025 kl. 8','1/2-24','ukendt'].map(nøgle)"))
     m=b.new_page(viewport={'width':375,'height':800}); m.goto(APP); m.click('#eks'); m.screenshot(path=O+'mobilapp.png'); assert m.evaluate('document.documentElement.scrollWidth')<=375
+    # en gammel fane i browseren må ikke skrive oven i en nyere
+    q=b.new_context(); a1=q.new_page(); a1.goto(APP); a1.fill('[data-s=title]','Gammel'); a1.wait_for_timeout(700); a2=q.new_page(); a2.goto(APP); a1.fill('[data-s=title]','Nyeste'); a1.wait_for_timeout(700); a2.close(run_before_unload=True); a1.wait_for_timeout(300); assert a1.evaluate("Object.values(localStorage).some(v=>v.includes('Nyeste'))"); q.close()
     assert not err,err; b.close(); print('Alle test bestået. Filer:',O)
