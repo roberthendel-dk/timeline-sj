@@ -58,7 +58,7 @@ article footer{margin-top:14px}#version{text-align:center;margin:0;padding:18px 
 <script>
 'use strict';
 /* Versionsnummer og standardkredit rettes her */
-const VERSION='1.4',KREDIT='Grafik: Robert Hendel',FONT='Helvetica,Arial,sans-serif',MAXP=40;
+const VERSION='1.5',KREDIT='Grafik: Robert Hendel',FONT='Helvetica,Arial,sans-serif',MAXP=40;
 const $=id=>document.getElementById(id),clamp=(x,l,h)=>Math.max(l,Math.min(h,x));
 const esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 
@@ -74,7 +74,15 @@ penge:['Kroner',tegn('kr.',8.6)],lov:['Paragraf',tegn('§',12.5)],
 ret:['Retssag',p('M12 6.4V17M9.2 17H14.8M7.6 8.4H16.4M7.6 8.4L5.8 12.6C6.2 14.6 9 14.6 9.4 12.6ZM16.4 8.4L14.6 12.6C15 14.6 17.8 14.6 18.2 12.6Z')],dom:['Dom',p('M11.2 6.6L13.6 9L8.8 13.8L6.4 11.4ZM11.2 11.4L16.6 16.8M6.8 17.2H11.4')],faengsel:['Fængsel',p('M7.2 7.4H16.8V16.6H7.2ZM10.4 7.4V16.6M13.6 7.4V16.6')],
 hus:['Hus',p('M6.6 12.2L12 7.2L17.4 12.2M8.4 10.8V16.6H15.6V10.8')],
 person:['Person','<circle cx="12" cy="9.2" r="2.4"/>'+p('M7.4 17C7.4 12.6 16.6 12.6 16.6 17')],tale:['Udtalelse',p('M7 7.8H17V14.4H12.6L9.6 17V14.4H7Z')],brand:['Brand',p('M12.2 6C12.6 8.8 16 10.3 16 13.6C16 16 14.3 17.6 12 17.6C9.7 17.6 8 16 8 13.6C8 12 8.8 11 9.5 10.2C9.9 11 10.4 11.4 11 11.6C10.7 9.6 11 7.6 12.2 6Z')],
-politi:['Politi',p('M12 6.4L16.5 8V12C16.5 14.8 14.6 16.7 12 17.7C9.4 16.7 7.5 14.8 7.5 12V8Z')],bil:['Bil',p('M6.8 15V12L8.4 8.6H15.6L17.2 12V15ZM6.8 12H17.2M8.6 15V16.4M15.4 15V16.4')],
+politi:['Politi',p('M12 6.4L16.5 8V12C16.5 14.8 14.6 16.7 12 17.7C9.4 16.7 7.5 14.8 7.5 12V8Z')+'<path d="M12.00 8.80L12.79 10.81L14.95 10.94L13.28 12.32L13.82 14.41L12.00 13.25L10.18 14.41L10.72 12.32L9.05 10.94L11.21 10.81Z" fill="FARVE" stroke="none"/>'],
+ambulance:['Ambulance',p('M7.2 15.2H6V8H13.2V15.2H10M13.2 10.2H15.8L18 12.6V15.2H16.8M9.6 9.6V13M7.9 11.3H11.3')+'<circle cx="8.6" cy="15.4" r="1.4"/><circle cx="15.4" cy="15.4" r="1.4"/>'],
+sygehus:['Sygehus',p('M7.2 17V6.8H16.8V17ZM12 8.7V12.3M10.2 10.5H13.8M10.6 17V14.7H13.4V17')],
+skole:['Skole',p('M12 7.2L18 10L12 12.8L6 10ZM8.6 11.4V14.8C9.8 16.7 14.2 16.7 15.4 14.8V11.4M18 10V14.2')],
+valg:['Valg og afstemning',p('M6.8 12.2H17.2V17H6.8ZM9.2 12.2V6.6H14.8V12.2M10.6 9.2L11.7 10.3L13.5 8.2')],
+byg:['Byggeri',p('M9 17V6.6L16.6 8.8M6.8 17H11.2M6.6 8.8H17.4M15.6 8.8V11.6M14 11.6H17.2V14.4H14Z')],
+tog:['Tog',p('M8 8.2C8 7 8.8 6.4 9.8 6.4H14.2C15.2 6.4 16 7 16 8.2V14.4H8ZM8 10.8H16M9.4 14.6L7.8 17.2M14.6 14.6L16.2 17.2')+prik(10.2,12.7,.9)+prik(13.8,12.7,.9)],
+vejr:['Vejr',p('M9 13.6H15.2C17.8 13.6 17.8 10.1 15.3 10C15 6.4 10.2 6.2 9.6 9.4C6.4 9.2 6.4 13.6 9 13.6ZM9.4 15.4L8.7 17.2M12.4 15.4L11.7 17.2M15.4 15.4L14.7 17.2')],
+bil:['Bil',p('M6.8 15V12L8.4 8.6H15.6L17.2 12V15ZM6.8 12H17.2M8.6 15V16.4M15.4 15V16.4')],
 tal:['Nummer',''],punkt:['Punkt',''],ingen:['Intet','']};
 /* Symbol med midte i (x,y). Ringen er 33 enheder bred ligesom i forlægget */
 /* Ringen ligger bag symbolet og bliver ikke bredere, end at datoen kan læses. Uden CSS er den usynlig */
