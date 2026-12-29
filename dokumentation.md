@@ -31,6 +31,10 @@ Op til fire punkter står på én række. Flere fordeles på flere rækker, medm
 - **Dom (hammer):** dom eller kendelse.
 - **Fængsel (tremmer):** varetægtsfængsling og afsoning.
 
+## Lokalplaner
+- **Lokalplan:** et matrikelkort, hvor én grund er fremhævet.
+- **Dispensation fra lokalplan:** samme kort, hvor grunden er trukket ud af planen. Ikonet siger ikke, om dispensationen er søgt, givet eller afvist, så det skal stå i teksten.
+
 ## Pulserende symbol
 Sæt flueben ved "Pulserende" på et punkt for at få en ring til at brede sig ud fra symbolet. Tempoet kan være roligt (3 sekunder), normalt (2) eller hurtigt (1,2) og gælder hele tidslinjen. Animationen er ren CSS og virker i SVG, HTML og alle embed-koder. PNG og PDF viser symbolet uden ring. Det samme gør CMS'er, der fjerner `<style>`, og læsere, der har slået animationer fra.
 
