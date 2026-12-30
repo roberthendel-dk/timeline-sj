@@ -41,8 +41,24 @@ Op til fire punkter står på én række. Flere fordeles på flere rækker, medm
 - **Lokalplan:** et matrikelkort, hvor én grund er fremhævet.
 - **Dispensation fra lokalplan:** samme kort, hvor grunden er trukket ud af planen. Ikonet siger ikke, om dispensationen er søgt, givet eller afvist, så det skal stå i teksten.
 
-## Pulserende symbol
-Sæt flueben ved "Pulserende" på et punkt for at få en ring til at brede sig ud fra symbolet. Tempoet kan være roligt (3 sekunder), normalt (2) eller hurtigt (1,2) og gælder hele tidslinjen. Animationen er ren CSS og virker i SVG, HTML og alle embed-koder. PNG og PDF viser symbolet uden ring. Det samme gør CMS'er, der fjerner `<style>`, og læsere, der har slået animationer fra.
+## Bevægelse
+Al bevægelse er slået fra som standard og laves med ren CSS uden script.
+
+**Hele tidslinjen** ("Sådan kommer den frem"):
+- **Tegner sig frem, når siden åbnes:** stregen vokser, og punkterne toner frem ét ad gangen. Afspilles én gang. Står grafikken langt nede i artiklen, kan den være færdig, før læseren når den.
+- **Kommer frem, når læseren scroller:** punkterne følger scrollet og er alle fremme, når bunden af grafikken er synlig. Scroller læseren op igen, spoler den tilbage. Virker ikke i iframe. Browsere uden understøttelse viser tidslinjen færdig.
+- **Afspil** viser bevægelsen i værktøjet. Her afspilles scroll-udgaven som tid.
+
+**Prik, der vandrer langs stregen:** løber fra første til sidste punkt, holder en pause og begynder forfra.
+
+**Det enkelte punkt** (menuen under teksten):
+- **Pulserende ring**
+- **Blinkende**
+- **Levende ikon:** fx blafrende flamme, faldende regn, svingende kran og hammerslag. Ikoner uden egen bevægelse vokser og krymper lidt.
+
+**Tempo** gælder prikken og punkterne: rolig (3 sekunder pr. omgang for punkterne), normal (2) eller hurtig (1,2).
+
+PNG og PDF viser altid den færdige tidslinje. Det samme gør CMS'er, der fjerner `<style>`. Læsere, der har slået animationer fra på deres enhed, ser den også færdig.
 
 ## Farver
 Paletten er den samme som i Kort-værksted: orange, blå, grøn eller lilla på creme eller hvid bund. Orange på creme er standard. Projekter med de tidligere farver åbnes i standardfarverne.

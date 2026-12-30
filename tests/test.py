@@ -31,15 +31,30 @@ with sync_playwright() as p:
     # perioder, årstider og årtier i "Indsæt fra tekst" og sortering
     assert g.evaluate("t=>læs(t).map(q=>q.d+'|'+q.t)","2016-2018: a\n2016–2018: b\n1990'erne: c\nsommeren 2023 – d\n2016 – 2018\ne\nJuni 2014: f\n2014: g\n2014 – h\n2024-04-04: i\n2020\tj")==['2016-2018|a','2016–2018|b',"1990'erne|c",'sommeren 2023|d','2016 – 2018|e','Juni 2014|f','2014|g','2014|h','2024-04-04|i','2020|j']
     assert g.evaluate("l=>l.map(t=>nøgle(t).n).every((v,i,a)=>!i||v>a[i-1])",["1990'erne",'2016–2018','sommeren 2023','maj 2024'])
-    # pulserende symbol: bevæger sig i browseren, men er ikke med i PNG og PDF
-    assert g.locator('.tv-puls').count()==0 and g.is_hidden('#ftempo')
-    g.check('#punkter>li[data-n="3"] [data-p=puls]'); g.select_option('[data-s=tempo]','hurtig')
-    R="new Promise(ok=>{let e=document.querySelector('.tv-puls'),a=getComputedStyle(e).transform;setTimeout(()=>ok(a!==getComputedStyle(e).transform),150)})"
-    assert g.evaluate(R) or g.evaluate(R)
-    assert '1.2s' in g.locator('.tv-puls').get_attribute('style')
-    assert 'puls' not in g.evaluate('stille(tegnAlt().t)') and g.evaluate("tjek(JSON.parse(JSON.stringify(s))).punkter[3].puls")
-    g.emulate_media(reduced_motion='reduce'); assert g.evaluate("getComputedStyle(document.querySelector('.tv-puls')).animationName")=='none'; g.emulate_media(reduced_motion='no-preference')
-    g.evaluate("document.getAnimations().forEach(a=>{a.pause();a.currentTime=500})"); g.screenshot(path=O+'puls_lodret.png')
+    # bevægelse: virker i browseren, men er ikke med i PNG og PDF
+    assert g.locator('.tv-a').count()==0 and g.is_hidden('#ftempo') and g.is_hidden('#spil')
+    fx='#punkter>li[data-n="3"] [data-p=fx]'; R="new Promise(ok=>{let f=()=>{let e=getComputedStyle(document.querySelector('#paper .tv-a'));return e.transform+e.opacity},a=f();setTimeout(()=>ok(a!==f()),150)})"
+    for v in ['liv','blink','puls']:
+        g.select_option(fx,v); g.select_option('[data-s=tempo]','hurtig'); assert g.evaluate(R) or g.evaluate(R),v
+        assert '1.2s' in g.locator('#paper .tv-a').get_attribute('style')
+    assert 'tv-' not in g.evaluate("tegnAlt(form(),'stille').t")
+    assert g.evaluate("tjek(JSON.parse(JSON.stringify(s))).punkter[3].fx")=='puls' and g.evaluate("tjek({v:1,punkter:[{d:'1',puls:true}]}).punkter[0].fx")=='puls'
+    g.emulate_media(reduced_motion='reduce'); assert g.evaluate("getComputedStyle(document.querySelector('#paper .tv-a')).animationName")=='none'; g.emulate_media(reduced_motion='no-preference')
+    # alle levende ikoner har en gyldig del og en keyframe, og ingen pladsholdere bliver tilbage
+    assert g.evaluate('''()=>{let gl=s,fejl=[];for(let k in LIV){let[n,,d]=LIV[k];if(!TAKT[n]||d&&!IKON[k][1].includes(d))fejl.push(k)}
+      for(let anim of['','frem','scroll'])for(let fo of['smal','bred','vandret'])for(let prik of[true,false]){s={...gl,anim,prik,retning:fo==='vandret'?fo:'lodret',punkter:Object.keys(IKON).map(i=>({...nyt(),d:'1',i,fx:'liv'}))};let t=tegnAlt(fo).t;if(/@[V\\d]|NaN|undefined/.test(t))fejl.push(anim+fo);let x=new DOMParser().parseFromString(t,'image/svg+xml');if(x.querySelector('parsererror'))fejl.push('xml'+anim+fo);
+      for(let m of t.matchAll(/animation:(tv-[\\w-]+)/g))if(!t.includes('@keyframes '+m[1]+'{'))fejl.push(m[1])}s=gl;return fejl}''')==[]
+    # kommer frem ved scroll: skjult først, helt fremme når bunden er nået
+    code=g.evaluate("(()=>{let gl=s;s={...s,anim:'scroll',prik:true};let t=skærm();s=gl;return t})()")
+    k=c.new_page(); k.set_viewport_size({'width':600,'height':500}); k.set_content('<body style="margin:0"><div style="height:900px"></div>'+code+'<div style="height:40px"></div>'); O4="[...document.querySelectorAll('svg>g')].map(e=>+getComputedStyle(e).opacity)"
+    k.wait_for_timeout(200); assert max(k.evaluate(O4))==0; k.evaluate('scrollTo(0,740)'); k.wait_for_timeout(200); m1=k.evaluate(O4); assert m1[0]==1 and m1[-1]<1,m1; k.screenshot(path=O+'scroll.png')
+    k.evaluate('scrollTo(0,99999)'); k.wait_for_timeout(200); assert min(k.evaluate(O4))==1; k.close()
+    # tegner sig frem, når siden åbnes, men ikke under redigering
+    g.select_option('[data-s=anim]','frem'); g.wait_for_timeout(100); assert g.evaluate("+getComputedStyle(document.querySelector('#paper [data-i=\"3\"]')).opacity")==0
+    g.wait_for_timeout(3000); assert g.evaluate("+getComputedStyle(document.querySelector('#paper [data-i=\"3\"]')).opacity")==1
+    g.fill('#punkter>li[data-n="0"] input','4. april 2024'); assert g.evaluate("+getComputedStyle(document.querySelector('#paper [data-i=\"3\"]')).opacity")==1
+    g.check('[data-s=prik]'); assert g.locator('#paper circle.tv-a').count()==2
+    g.evaluate("document.getAnimations().forEach(a=>{a.pause();a.currentTime=700})"); g.screenshot(path=O+'puls_lodret.png')
     g.click('[data-r=vandret]'); g.evaluate("document.getAnimations().forEach(a=>{a.pause();a.currentTime=500})"); g.screenshot(path=O+'vandret_app.png')
     for e in ['png','pdf','html']: gem(e,'vandret.'+e)
     g.click('#export'); codes=[]
