@@ -31,6 +31,12 @@ Op til fire punkter står på én række. Flere fordeles på flere rækker, medm
 - **Dom (hammer):** dom eller kendelse.
 - **Fængsel (tremmer):** varetægtsfængsling og afsoning.
 
+## Politik
+- **Valg og afstemning (stemmeboks):** valg og afstemninger.
+- **Borgmester:** en person med borgmesterkæde.
+- **Byråd og politik (rådhus):** byråd, udvalg og Folketing.
+- **Aftale (håndtryk):** forlig, konstituering og budgetaftaler.
+
 ## Lokalplaner
 - **Lokalplan:** et matrikelkort, hvor én grund er fremhævet.
 - **Dispensation fra lokalplan:** samme kort, hvor grunden er trukket ud af planen. Ikonet siger ikke, om dispensationen er søgt, givet eller afvist, så det skal stå i teksten.
